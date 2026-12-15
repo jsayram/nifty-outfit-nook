@@ -161,7 +161,7 @@ The local package is added to the project as a folder reference rather than a pa
 
 - No App Transport Security exceptions. The generated Info.plist has no `NSAppTransportSecurity` keys.
 - Data Protection is `NSFileProtectionComplete` through the `com.apple.developer.default-data-protection` entitlement.
-- `PrivacyInfo.xcprivacy` declares no tracking, no tracking domains and no collected data. Its required-reason APIs are `UserDefaults` (reason `CA92.1`, data only this app reads: Phase 17 kept the onboarding and tour flags there, and since 21a the app reads them once to move them into the store) and, since Phase 21a, disk space (reason `E174.1`: the migration checks there's room for its safety copy before it starts). It's updated whenever that changes. `scripts/check-archive.sh` checks it.
+- `PrivacyInfo.xcprivacy` declares no tracking, no tracking domains and, since PM1, the 11 kinds of data the app sends (listed in `closet/compliance/PRIVACY_MANIFEST.md`). Its required-reason APIs are `UserDefaults` (reason `CA92.1`, data only this app reads: Phase 17 kept the onboarding and tour flags there, and since 21a the app reads them once to move them into the store) and, since Phase 21a, disk space (reason `E174.1`: the migration checks there's room for its safety copy before it starts). It's updated whenever that changes. `scripts/check-archive.sh` checks it.
 - No secrets anywhere. `Secrets.xcconfig` and `*.local.xcconfig` are ignored by git and only ever hold non-secret identifiers such as a team ID.
 
 ## Branches
