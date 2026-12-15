@@ -395,15 +395,23 @@ jobs:
   # minutes on an average VM and in about 33 on a slow one. The free plan runs five macOS jobs
   # at once: with the build job on the Mac that is these four plus ui-ipad.
   # A failed test that retries adds its own time again.
+  #
+  # 15 December 2026 (N8): the audit has four more walks. The large-text ones are named below, so
+  # ui-rest doesn't grow. The times marked N8 are from a busy Mac, not a hosted VM; check them
+  # against the next batch and move a class if a part runs long. ui-rest also has CaptureHooksTests
+  # and LightSwitchTests since the table was made, and no batch has timed them.
   #   (build-and-archive)     CatalogTests, ProfileTests, CutoutBenchTests, and every package test
   #   ui-audit-and-settings   AccessibilityAuditTests 690, SettingsTests 200, the large-text
-  #                           audits of Closet and Profile 215, WeatherTests 193 (about 1300)
+  #                           audits of Closet and Profile 215, WeatherTests 193 (about 1300),
+  #                           and four more default walks, about 140 (N8)
   #   ui-large-text-and-add   the other seven large-text audits 830 (DeleteMyAccount alone is 313),
   #                           AddPieceTests 210, HomeTourTests 118, OnboardingTests 58,
-  #                           BackupsTests 30 (about 1250)
+  #                           BackupsTests 30 (about 1250), and the large-text audits of try-on's
+  #                           consent and camera, about 110 (N8)
   #   ui-saved-tours-and-jobs SavedLooksTests 225, ScreenToursTests 214, HomeVariantTests 119,
   #                           LaunchTests 99, StylingAccessTests 29, AccountDeletionTests 251,
-  #                           BackgroundJobsTests 290 (about 1230)
+  #                           BackgroundJobsTests 290 (about 1230), and the large-text audits of
+  #                           the consent sheets with Weather settings, and Restore, about 260 (N8)
   #   ui-rest                 ClosetTests, YourLooksTests, GarmentDetailTests, SupportFeedbackTests,
   #                           StyleMeTests, SuitcasesAndLaundryTests, HomeTests, LimitsLabTests,
   #                           CloudStylistTests, GatewayLabTests, SwapTests, SignInAndReportTests,
@@ -419,7 +427,9 @@ jobs:
     needs: changes
     if: needs.changes.outputs.ui == 'true'
     runs-on: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && 'xcode-27' || fromJSON(vars.MACOS_UI_RUNNER || '"xcode-27"') }}
-    timeout-minutes: 40
+    # 50, not 40 (D37, 29 October 2026): ui-rest took 35 and 36 minutes in its last two runs, and a
+    # part that has to build for itself needs about 12 more.
+    timeout-minutes: 50
     permissions:
       contents: read
       # To see this run's artifacts and jobs while waiting for the build.
@@ -451,6 +461,8 @@ jobs:
               -only-testing:NiftyOutfitNookUITests/AccessibilityAuditLargeTextTests/testTryOnPhotoAndStylingAccess
               -only-testing:NiftyOutfitNookUITests/AccessibilityAuditLargeTextTests/testBackups
               -only-testing:NiftyOutfitNookUITests/AccessibilityAuditLargeTextTests/testDeleteMyAccount
+              -only-testing:NiftyOutfitNookUITests/AccessibilityAuditLargeTextTests/testTryOnConsentAndWalkthrough
+              -only-testing:NiftyOutfitNookUITests/AccessibilityAuditLargeTextTests/testTryOnCamera
           - part: ui-saved-tours-and-jobs
             family: iPhone
             selection: >-
@@ -461,6 +473,8 @@ jobs:
               -only-testing:NiftyOutfitNookUITests/StylingAccessTests
               -only-testing:NiftyOutfitNookUITests/AccountDeletionTests
               -only-testing:NiftyOutfitNookUITests/BackgroundJobsTests
+              -only-testing:NiftyOutfitNookUITests/AccessibilityAuditLargeTextTests/testConsentSheetsAndWeatherSettings
+              -only-testing:NiftyOutfitNookUITests/AccessibilityAuditLargeTextTests/testRestore
           # Every other UI test, so a new class or test is never left out: this part names only
           # what the others run, and skips exactly that.
           - part: ui-rest
@@ -485,6 +499,10 @@ jobs:
               -skip-testing:NiftyOutfitNookUITests/AccessibilityAuditLargeTextTests/testTryOnPhotoAndStylingAccess
               -skip-testing:NiftyOutfitNookUITests/AccessibilityAuditLargeTextTests/testBackups
               -skip-testing:NiftyOutfitNookUITests/AccessibilityAuditLargeTextTests/testDeleteMyAccount
+              -skip-testing:NiftyOutfitNookUITests/AccessibilityAuditLargeTextTests/testTryOnConsentAndWalkthrough
+              -skip-testing:NiftyOutfitNookUITests/AccessibilityAuditLargeTextTests/testTryOnCamera
+              -skip-testing:NiftyOutfitNookUITests/AccessibilityAuditLargeTextTests/testConsentSheetsAndWeatherSettings
+              -skip-testing:NiftyOutfitNookUITests/AccessibilityAuditLargeTextTests/testRestore
               -skip-testing:NiftyOutfitNookUITests/SavedLooksTests
               -skip-testing:NiftyOutfitNookUITests/ScreenToursTests
               -skip-testing:NiftyOutfitNookUITests/HomeVariantTests
