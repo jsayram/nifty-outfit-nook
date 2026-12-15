@@ -27,6 +27,7 @@ final class AuditExclusions {
         case .dynamicType: dynamicTypeReason(for: issue)
         case .textClipped: clippedTextReason(for: issue)
         case .elementDetection: hiddenTextReason(for: issue)
+        case .sufficientElementDescription: namelessReason(for: issue)
         default: nil
         }
     }
@@ -160,7 +161,27 @@ final class AuditExclusions {
     /// system's design: they show the Large Content Viewer instead. A font that doesn't scale at
     /// all ("unsupported", not "partially") still fails.
     private func dynamicTypeReason(for issue: XCUIAccessibilityAuditIssue) -> String? {
-        issue.compactDescription.contains("partially unsupported") ? "text style scales; checked at AX5" : nil
+        if issue.compactDescription.contains("partially unsupported") { return "text style scales; checked at AX5" }
+        // The lock's words are part of the drawing and grow with it. VoiceOver reads the drawing as
+        // one element, and the caption under it says the same in a text style.
+        if screen == "Privacy walkthrough", issue.element?.label == "On your phone" {
+            return "words in a drawing; the caption under it says them and scales"
+        }
+        return nil
+    }
+
+    // MARK: Elements with no name
+
+    /// The soft shadow behind the passphrase field (iOS 27.0, N8). `softShadow` hides itself from
+    /// VoiceOver, but next to a secure field the audit still lists it. Only something with no name
+    /// and wholly inside a field that has one is excused.
+    private func namelessReason(for issue: XCUIAccessibilityAuditIssue) -> String? {
+        guard screen == "Restore: the passphrase", let element = issue.element, element.elementType == .other else {
+            return nil
+        }
+        let field = app.secureTextFields["backups.unlockPassphrase"]
+        guard !field.label.isEmpty, field.frame.contains(element.frame) else { return nil }
+        return "the soft shadow inside a field that has a name"
     }
 
     // MARK: Clipped text

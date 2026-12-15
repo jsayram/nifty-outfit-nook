@@ -112,21 +112,7 @@ struct TryOnCaptureScreen: View {
                     .multilineTextAlignment(.center)
                     .padding(NookSpacing.large)
             default:
-                model.source.preview()
-                BodyOutline()
-                    .stroke(
-                        model.advice == .ready && !model.guidanceIsOff ? Self.ready : Color.white.opacity(0.8),
-                        style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round, dash: [8, 7])
-                    )
-                    .accessibilityHidden(true)
-                if let count = model.coach.countdown, model.takesItself {
-                    Text("\(count)")
-                        .font(.system(size: 96, weight: .semibold, design: .rounded))
-                        .foregroundStyle(.white)
-                        .shadow(color: .black.opacity(0.5), radius: 6)
-                        .accessibilityHidden(true)
-                        .transition(.opacity)
-                }
+                picture
             }
         }
         .aspectRatio(3.0 / 4.0, contentMode: .fit)
@@ -134,7 +120,27 @@ struct TryOnCaptureScreen: View {
         // The live picture shows her: covered in the app switcher, like her photos (SECURITY_STANDARD §4).
         .hiddenWhenInactive()
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: model.coach.countdown)
-        .accessibilityElement(children: .contain)
+    }
+
+    /// The live picture, the outline to stand in and the countdown: one thing to VoiceOver, since
+    /// the hint under it and the announcements say the rest (N8).
+    private var picture: some View {
+        ZStack {
+            model.source.preview()
+            BodyOutline()
+                .stroke(
+                    model.advice == .ready && !model.guidanceIsOff ? Self.ready : Color.white.opacity(0.8),
+                    style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round, dash: [8, 7])
+                )
+            if let count = model.coach.countdown, model.takesItself {
+                Text("\(count)")
+                    .font(.system(size: 96, weight: .semibold, design: .rounded))
+                    .foregroundStyle(.white)
+                    .shadow(color: .black.opacity(0.5), radius: 6)
+                    .transition(.opacity)
+            }
+        }
+        .accessibilityElement(children: .ignore)
         .accessibilityLabel(
             Text("Camera view", bundle: .module, comment: "VoiceOver: the try-on camera's picture")
         )

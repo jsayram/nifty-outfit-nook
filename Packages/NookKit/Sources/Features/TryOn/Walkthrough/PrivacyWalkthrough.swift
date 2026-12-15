@@ -114,6 +114,11 @@ final class PrivacyWalkthroughModel {
         return !skipped
     }
 
+    #if DEBUG
+        /// Shows one beat and stays there, for `-hold walkthrough`.
+        func hold(on beat: WalkthroughBeat) { self.beat = beat }
+    #endif
+
     /// Ends the walkthrough now. Does nothing on the first showing.
     func skip() {
         guard canSkip else { return }

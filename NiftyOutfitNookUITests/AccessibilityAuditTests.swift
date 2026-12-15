@@ -204,7 +204,154 @@ class AccessibilityAuditTests: XCTestCase {
         try audit("Delete my account", in: app)
     }
 
+    /// Privacy and terms' consent sheets and weather settings (N8): the stylist's and analytics'
+    /// consents, Live weather with its city and location rows, location refused, and the city
+    /// sheet empty and with a match. Nothing is allowed, and the weather choices stay in memory.
+    @MainActor
+    func testConsentSheetsAndWeatherSettings() throws {
+        let app = launch(
+            UITestLaunch.standard + [
+                "-fixtures", "demo", "-cloud-stylist", "normal", "-weather-cities", "fixture", "-weather-location",
+                "askDeny", "-weather-settings-memory",
+            ])
+        open("home.privacyDrawer", showing: app.navigationBars["Privacy and terms"], in: app)
+
+        let stylistAllow = app.buttons["stylistConsent.allow"]
+        flip("privacy.stylist.switch", until: { stylistAllow.exists }, in: app)
+        try audit("Stylist consent", in: app)
+        close("stylistConsent.notNow", in: app)
+
+        let city = app.buttons["privacy.weather.city"]
+        flip("privacy.weather.live", until: { city.exists }, in: app)
+        let explainer = app.alerts["Use the weather where you are?"]
+        reveal(app.switches["privacy.weather.location"], in: app)
+        try audit("Weather settings", in: app)
+        flip("privacy.weather.location", until: { explainer.exists }, in: app)
+        let blocked = app.buttons["privacy.weather.openSettings"]
+        explainer.buttons["Continue"].firstMatch.tapUntil(blocked, appears: Self.wait)
+        reveal(blocked, in: app)
+        try audit("Weather settings: location off", in: app)
+
+        let field = element("field.weather.cityField", in: app)
+        reveal(city, in: app)
+        city.tapUntil(field, appears: Self.wait)
+        try audit("Your city", in: app)
+        let search = app.textFields.firstMatch
+        search.tapUntilFocused(timeout: Self.wait)
+        // Return puts the keyboard away, so the audit reads the app's sheet and not its keys.
+        search.typeTextAndWait("sea\n", timeout: Self.wait)
+        let match = app.buttons["weather.city.Seattle, WA"]
+        XCTAssertTrue(match.waitUntilExists(timeout: Self.wait), "No match for the city")
+        try audit("Your city: a match", in: app)
+        reveal(match, in: app)
+        match.tapUntilGone(timeout: Self.wait)
+
+        let turnOn = app.buttons["analyticsConsent.turnOn"]
+        flip("privacy.analytics.switch", until: { turnOn.exists }, in: app)
+        try audit("Analytics consent", in: app)
+    }
+
+    /// Try-on's consent, then the privacy walkthrough (N8). It starts on the sample closet, whose
+    /// consent is kept in memory, so every run asks. `-hold` keeps the walkthrough on its last
+    /// picture and the phone's own steps waiting behind it, so nothing is made.
+    @MainActor
+    func testTryOnConsentAndWalkthrough() throws {
+        let app = launch(
+            UITestLaunch.standard + [
+                "-fixtures", "demo", "-cloud-tryon", "slow", "-subscription", "active", "-hold",
+                "tryon-prepare,walkthrough",
+            ])
+        app.tabBars.firstMatch.buttons["Saved Looks"].tapUntilSelected(timeout: Self.wait)
+        open("savedLooks.look.o-weekend", showing: element("lookDetail.name", in: app), in: app)
+        open("lookDetail.tryOn", showing: app.buttons["tryOn.make"], in: app)
+        open("tryOn.make", showing: app.buttons["tryOnConsent.allow"], in: app)
+        try audit("Try-on consent", in: app)
+        open("tryOnConsent.allow", showing: element("walkthrough", in: app), in: app)
+        try audit("Privacy walkthrough", in: app)
+    }
+
+    /// The try-on photo's camera and the check after it (33b, N8), on the stand-in camera, which
+    /// shows a drawing and never a person. The timer is off, so the camera stays on screen.
+    @MainActor
+    func testTryOnCamera() throws {
+        let app = launch(
+            UITestLaunch.standard + ["-closet", "own", "-seed-tryon", "-cloud-tryon", "-fake-camera"])
+        XCTAssertTrue(app.navigationBars["Home"].waitUntilExists(timeout: 120), "Home didn't open")
+        open("home.profile", showing: app.navigationBars["Profile"], in: app)
+        open("profile.tryOnPhoto", showing: app.buttons["tryOnPhoto.take"], in: app)
+        let shutter = app.buttons["tryOnCapture.shutter"]
+        open("tryOnPhoto.take", showing: shutter, in: app)
+        let timer = app.switches["tryOnCapture.timer"]
+        flip("tryOnCapture.timer", until: { (timer.value as? String) == "0" }, in: app)
+        // The stand-in's hints end on "Hold still"; the picture is the same from then on.
+        XCTAssertTrue(
+            element("tryOnCapture.hint", in: app).waitUntilLabel(contains: "Hold still", timeout: Self.wait),
+            "The camera never said she's in place")
+        try audit("Try-on camera", in: app)
+        shutter.tapUntil(app.buttons["tryOnPhoto.another"], appears: Self.wait)
+        try audit("Try-on photo: the check", in: app)
+    }
+
+    /// Restore from a copy (21b, N8), on a copy the app makes of this closet in place of the Files
+    /// picker: the passphrase, what's in the copy, and the result of Add what's missing, which
+    /// changes nothing here.
+    @MainActor
+    func testRestore() throws {
+        let app = launch(
+            UITestLaunch.standard + [
+                "-closet", "own", "-seed-photo-closet", "3", "-fake-picked-backup", "sample",
+            ])
+        XCTAssertTrue(app.navigationBars["Home"].waitUntilExists(timeout: 120), "Home didn't open")
+        open("home.profile", showing: app.navigationBars["Profile"], in: app)
+        open("profile.backups", showing: app.buttons["backups.restore"], in: app)
+        let passphrase = app.secureTextFields["backups.unlockPassphrase"]
+        open("backups.restore", showing: passphrase, in: app)
+        try audit("Restore: the passphrase", in: app)
+        passphrase.tapUntilFocused(timeout: Self.wait)
+        // The debug copy's own passphrase (`DebugPickedBackup`). Return opens the copy.
+        passphrase.typeText("debug copy passphrase\n")
+        let addMissing = app.buttons["backups.addMissing"]
+        XCTAssertTrue(addMissing.waitUntilExists(timeout: Self.wait), "The copy didn't open")
+        try audit("Restore: what's in the copy", in: app)
+        open("backups.addMissing", showing: app.buttons["backups.done"], in: app)
+        try audit("Restore: done", in: app)
+    }
+
     // MARK: Helpers
+
+    /// Taps a switch, scrolling to it first, until `effect` holds: a sheet or an alert opens, or
+    /// its value changes.
+    @MainActor
+    private func flip(
+        _ identifier: String, until effect: @escaping @MainActor () -> Bool, in app: XCUIApplication,
+        file: StaticString = #filePath, line: UInt = #line
+    ) {
+        let toggle = app.switches[identifier]
+        // At AX5 a row can be many screens down, further than `reveal` drags: swipe most of the way.
+        for _ in 0..<12 {
+            guard toggle.exists, toggle.frame.minY > app.frame.height * 1.5 else { break }
+            app.swipeUp()
+        }
+        reveal(toggle, in: app, file: file, line: line)
+        // The row's words don't flip it: tap the switch inside, or its place at the row's end. At
+        // AX5 a row can be taller than the screen, so scroll to the switch itself.
+        let inner = toggle.switches.firstMatch
+        if inner.exists { reveal(inner, in: app, file: file, line: line) }
+        let target =
+            inner.exists
+            ? inner.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            : toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5))
+        XCTAssertTrue(
+            target.tapUntil(timeout: Self.wait, effect), "\(identifier) didn't do its job", file: file, line: line)
+    }
+
+    /// Taps a sheet's button that closes it, scrolling to it first.
+    @MainActor
+    private func close(_ identifier: String, in app: XCUIApplication) {
+        let button = app.buttons[identifier]
+        reveal(button, in: app)
+        button.tapUntilGone(timeout: Self.wait)
+    }
 
     @MainActor
     private func launch(_ arguments: [String]) -> XCUIApplication {
