@@ -67,7 +67,7 @@ enum EditPieceTour {
                     title: String(
                         localized: "Fix any detail", bundle: .module, comment: "Edit a piece tour, step 2 title"),
                     message: String(
-                        localized: "Change the name, kind, colours or anything else. The rest stays as it was.",
+                        localized: "Change the name, kind, colors or anything else. The rest stays as it was.",
                         bundle: .module, comment: "Edit a piece tour, step 2")),
                 TourStep(
                     Anchor.save,

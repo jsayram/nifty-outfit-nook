@@ -310,7 +310,7 @@ nonisolated enum BackupsText {
         case .passphrase(let issue): Self.problem(issue)
         case .nothingToRestore:
             String(
-                localized: "That copy isn’t open any more. Pick it again.", bundle: .module,
+                localized: "That copy isn’t open anymore. Pick it again.", bundle: .module,
                 comment: "Backups: the checked copy was cleared")
         case .failed:
             String(

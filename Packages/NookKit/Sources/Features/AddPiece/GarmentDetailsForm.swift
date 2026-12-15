@@ -162,10 +162,10 @@ struct GarmentDetailsForm: View {
     private var colours: some View {
         VStack(alignment: .leading, spacing: NookSpacing.medium) {
             EditorChoiceGroup(
-                label: String(localized: "Colour", bundle: .module, comment: "Add a piece: field label"),
+                label: String(localized: "Color", bundle: .module, comment: "Add a piece: field label"),
                 note: model.details.colors.count > 1
                     ? String(
-                        localized: "The first one you picked is the main colour.", bundle: .module,
+                        localized: "The first one you picked is the main color.", bundle: .module,
                         comment: "Add a piece: under the colours when several are picked")
                     : nil,
                 identifier: "colors", focus: focus

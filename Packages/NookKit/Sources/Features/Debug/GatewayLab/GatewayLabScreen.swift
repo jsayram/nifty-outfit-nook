@@ -127,7 +127,7 @@
                     .accessibilityIdentifier("gatewayLab.mode.\(mode.id)")
                 }
             } header: {
-                Text(verbatim: "Fake backend behaviour")
+                Text(verbatim: "Fake backend behavior")
             }
         }
 

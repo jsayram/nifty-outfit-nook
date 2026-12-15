@@ -89,7 +89,7 @@ struct StyleMeText {
             switch issue {
             case .startingPieceMissing:
                 return String(
-                    localized: "It isn’t in your closet any more", bundle: .module,
+                    localized: "It isn’t in your closet anymore", bundle: .module,
                     comment: "Style Me: the starting piece was removed")
             case .startingPieceUnusable(let reasons):
                 return Self.reason(reasons.first ?? .notOwned, sourceName: sourceName)
@@ -114,7 +114,7 @@ struct StyleMeText {
             String(localized: "Hasn’t arrived yet", bundle: .module, comment: "Style Me: bought, not arrived")
         case .notOwned, .noLongerOwned, .deleted, .archived:
             String(
-                localized: "It isn’t in your closet any more", bundle: .module,
+                localized: "It isn’t in your closet anymore", bundle: .module,
                 comment: "Style Me: the starting piece was removed")
         }
     }
@@ -164,7 +164,7 @@ struct StyleMeText {
     var colorExplanation: String {
         guard let color = draft.color else {
             return String(
-                localized: "Pick a colour to set how strongly it’s used and where.", bundle: .module,
+                localized: "Pick a color to set how strongly it’s used and where.", bundle: .module,
                 comment: "Colour sheet note before a colour is picked")
         }
         let name = color.family.title.lowercased(with: locale)
@@ -213,7 +213,7 @@ struct StyleMeText {
             return StyleMeNotice(
                 id: "suitcaseMissing",
                 title: String(
-                    localized: "This suitcase isn’t there any more", bundle: .module,
+                    localized: "This suitcase isn’t there anymore", bundle: .module,
                     comment: "Style Me when the suitcase source was removed or archived"),
                 message: String(
                     localized: "Choose where your looks come from.", bundle: .module,

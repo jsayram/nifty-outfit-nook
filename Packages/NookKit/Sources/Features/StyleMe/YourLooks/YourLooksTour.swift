@@ -26,7 +26,7 @@ enum YourLooksTour {
             TourStep(
                 Anchor.save,
                 title: String(
-                    localized: "Keep a favourite", bundle: .module, comment: "Your looks tour, Save look title"),
+                    localized: "Keep a favorite", bundle: .module, comment: "Your looks tour, Save look title"),
                 message: String(
                     localized: "Tap Save look to find this outfit in Saved Looks later.", bundle: .module,
                     comment: "Your looks tour, Save look")),

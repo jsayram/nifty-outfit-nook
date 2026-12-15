@@ -324,7 +324,7 @@ nonisolated enum DeleteDataText {
     }
 
     static var afterHeader: String {
-        String(localized: "Afterwards", bundle: .module, comment: "Delete my data: section header")
+        String(localized: "Afterward", bundle: .module, comment: "Delete my data: section header")
     }
 
     static var after: String {

@@ -432,7 +432,7 @@ nonisolated enum PrivacyText {
                     localized: "Style Me and swaps", bundle: .module, comment: "Privacy and terms: a later feature"),
                 detail: String(
                     localized:
-                        "Piece names, kinds and colours, the occasion and the weather, when you tap Style me. Never your photos or your name.",
+                        "Piece names, kinds and colors, the occasion and the weather, when you tap Style me. Never your photos or your name.",
                     bundle: .module, comment: "Privacy and terms: what Style Me would send"),
                 systemImage: "sparkles"),
             PrivacyItem(

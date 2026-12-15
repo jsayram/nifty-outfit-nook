@@ -104,12 +104,12 @@ enum LookDetailText {
         if pieces.count == 1, let piece = pieces.first {
             return String(
                 localized:
-                    "\(piece.name) isn’t in your closet any more. Swap it for one of your pieces, or keep the look as it is.",
+                    "\(piece.name) isn’t in your closet anymore. Swap it for one of your pieces, or keep the look as it is.",
                 bundle: .module, comment: "Look detail: one piece left her closet (LR-16.4)")
         }
         return String(
             localized:
-                "\(pieces.count) pieces aren’t in your closet any more. Swap them for your own, or keep the look as it is.",
+                "\(pieces.count) pieces aren’t in your closet anymore. Swap them for your own, or keep the look as it is.",
             bundle: .module, comment: "Look detail: several pieces left her closet (LR-16.4)")
     }
 
@@ -123,7 +123,7 @@ enum LookDetailText {
     // MARK: Missing
 
     static var missingTitle: String {
-        String(localized: "This look isn’t saved any more", bundle: .module, comment: "Look detail: the look is gone")
+        String(localized: "This look isn’t saved anymore", bundle: .module, comment: "Look detail: the look is gone")
     }
 
     static var missingMessage: String {

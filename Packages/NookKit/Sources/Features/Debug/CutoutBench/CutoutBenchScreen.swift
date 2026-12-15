@@ -325,7 +325,7 @@
             case .noSubject: "No subject found."
             case .unsupported: "Subject lifting isn't supported here (the simulator can't run it)."
             case .failed: "Subject lifting failed."
-            case .cancelled: "Cancelled."
+            case .cancelled: "Canceled."
             }
         }
     }

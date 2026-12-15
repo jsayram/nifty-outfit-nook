@@ -96,7 +96,7 @@ enum TryOnText {
     /// When the look left Saved Looks. The picture stays (PRD §7.5).
     static var lookNotSaved: String {
         String(
-            localized: "Its look isn’t in Saved Looks any more. The picture stays until you delete it.",
+            localized: "Its look isn’t in Saved Looks anymore. The picture stays until you delete it.",
             bundle: .module, comment: "Picture detail: its look was deleted")
     }
 

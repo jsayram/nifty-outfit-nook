@@ -89,7 +89,7 @@ struct SuitcaseDetailPage: View {
         case .gone:
             NookEmptyState(
                 String(
-                    localized: "This suitcase isn’t there any more", bundle: .module,
+                    localized: "This suitcase isn’t there anymore", bundle: .module,
                     comment: "Suitcase: it was deleted elsewhere"),
                 message: String(
                     localized: "Its pieces are still in your closet.", bundle: .module,

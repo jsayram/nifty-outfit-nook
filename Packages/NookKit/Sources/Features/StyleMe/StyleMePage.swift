@@ -149,10 +149,10 @@ struct StyleMePage: View {
                 hint: String(
                     localized: "Choose today’s comfort.", bundle: .module, comment: "VoiceOver hint for Comfort"))
             optionRow(
-                .color, title: String(localized: "Colour", bundle: .module, comment: "Style Me row"),
+                .color, title: String(localized: "Color", bundle: .module, comment: "Style Me row"),
                 line: nil, value: text.colorValue, systemImage: "paintpalette",
                 hint: String(
-                    localized: "Choose a colour for this look.", bundle: .module, comment: "VoiceOver hint for Colour"))
+                    localized: "Choose a color for this look.", bundle: .module, comment: "VoiceOver hint for Colour"))
             optionRow(
                 .preferences, title: String(localized: "Preferences", bundle: .module, comment: "Style Me row (LR-03)"),
                 line: text.preferencesLine, value: text.preferencesValue, systemImage: "slider.horizontal.3",

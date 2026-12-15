@@ -66,7 +66,7 @@ struct SavedLooksFilters: View {
             }
             if !model.colorChoices.isEmpty {
                 NookChipBar(
-                    String(localized: "Colour", bundle: .module, comment: "Name of the colour swatches row"),
+                    String(localized: "Color", bundle: .module, comment: "Name of the colour swatches row"),
                     layout: chipLayout
                 ) {
                     ForEach(model.colorChoices, id: \.self) { color in

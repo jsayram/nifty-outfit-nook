@@ -101,7 +101,7 @@ enum GarmentEditorText {
         switch suggestion {
         case .name: label(for: .name)
         case .category: label(for: .category)
-        case .colors: String(localized: "Colour", bundle: .module, comment: "Add a piece: field label")
+        case .colors: String(localized: "Color", bundle: .module, comment: "Add a piece: field label")
         case .fit: String(localized: "Fit", bundle: .module, comment: "Add a piece: field label, how it's cut")
         case .dressiness: String(localized: "How dressy", bundle: .module, comment: "Add a piece: field label")
         case .warmth: String(localized: "How warm", bundle: .module, comment: "Add a piece: field label")

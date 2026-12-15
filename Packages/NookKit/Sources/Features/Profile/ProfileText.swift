@@ -254,7 +254,7 @@ nonisolated enum ProfileText {
 
     static var repeatNote: String {
         String(
-            localized: "Single favourite pieces can still come back. Only whole outfits are spaced out.",
+            localized: "Single favorite pieces can still come back. Only whole outfits are spaced out.",
             bundle: .module, comment: "Profile's repeat sheet note (LR-10)")
     }
 }

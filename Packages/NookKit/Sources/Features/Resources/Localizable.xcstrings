@@ -60,7 +60,7 @@
     "%@ has no other piece to make another version." : {
       "comment" : "Why a version is missing: the source's name"
     },
-    "%@ in centimetres" : {
+    "%@ in centimeters" : {
       "comment" : "VoiceOver: a measurement box"
     },
     "%@ in inches" : {
@@ -151,7 +151,7 @@
     "%@ is your Style Me source. Only what’s packed in it." : {
       "comment" : "Laundry: what the suitcase chip shows"
     },
-    "%@ isn’t in your closet any more. Swap it for one of your pieces, or keep the look as it is." : {
+    "%@ isn’t in your closet anymore. Swap it for one of your pieces, or keep the look as it is." : {
       "comment" : "Look detail: one piece left her closet (LR-16.4)"
     },
     "%@ isn’t in your closet yet." : {
@@ -526,7 +526,7 @@
         }
       }
     },
-    "%lld pieces aren’t in your closet any more. Swap them for your own, or keep the look as it is." : {
+    "%lld pieces aren’t in your closet anymore. Swap them for your own, or keep the look as it is." : {
       "comment" : "Look detail: several pieces left her closet (LR-16.4)",
       "localizations" : {
         "en" : {
@@ -535,13 +535,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld piece isn’t in your closet any more. Swap it for one of your pieces, or keep the look as it is."
+                  "value" : "%lld piece isn’t in your closet anymore. Swap it for one of your pieces, or keep the look as it is."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld pieces aren’t in your closet any more. Swap them for your own, or keep the look as it is."
+                  "value" : "%lld pieces aren’t in your closet anymore. Swap them for your own, or keep the look as it is."
                 }
               }
             }
@@ -1443,7 +1443,7 @@
     "The photo looks dark. Good light gives a cleaner picture." : {
       "comment" : "Try-on photo setup: a gentle tip"
     },
-    "The photo that was sent: your body on a plain studio backdrop, with your head covered in flat grey." : {
+    "The photo that was sent: your body on a plain studio backdrop, with your head covered in flat gray." : {
       "comment" : "VoiceOver: the faceless photo on See what was sent"
     },
     "The picture couldn’t be included. Turn off Include the picture, then send again." : {
@@ -1610,7 +1610,7 @@
     "What’s it about?" : {
       "comment" : "Report sheet: above the subject choice"
     },
-    "What’s sent, when you tap Style me, swap a piece or ask the stylist: short descriptions of the pieces involved (kind, colour, fabric, the names you gave them), the occasion, the weather (like “cool and rainy”), any note you type, your recent looks so ideas don’t repeat, and your height, measurements and weight when they help with the request, like your inseam for trousers." : {
+    "What’s sent, when you tap Style me, swap a piece or ask the stylist: short descriptions of the pieces involved (kind, color, fabric, the names you gave them), the occasion, the weather (like “cool and rainy”), any note you type, your recent looks so ideas don’t repeat, and your height, measurements and weight when they help with the request, like your inseam for trousers." : {
       "comment" : "Stylist consent: what is sent"
     },
     "What’s wrong?" : {
@@ -2024,7 +2024,7 @@
         }
       }
     },
-    "Afterwards" : {
+    "Afterward" : {
       "comment" : "Delete my data: section header"
     },
     "All" : {
@@ -2551,7 +2551,7 @@
         }
       }
     },
-    "Centimetres and kilograms" : {
+    "Centimeters and kilograms" : {
       "comment" : "VoiceOver: units choice"
     },
     "Change" : {
@@ -2591,7 +2591,7 @@
     "Change the details" : {
       "comment" : "Garment tour, step 1 title"
     },
-    "Change the name, kind, colours or anything else. The rest stays as it was." : {
+    "Change the name, kind, colors or anything else. The rest stays as it was." : {
       "comment" : "Edit a piece tour, step 2"
     },
     "Change the occasion" : {
@@ -2676,7 +2676,7 @@
         }
       }
     },
-    "Choose a colour for this look." : {
+    "Choose a color for this look." : {
       "comment" : "VoiceOver hint for Colour"
     },
     "Choose a photo" : {
@@ -2763,13 +2763,13 @@
     "Choose whether looks may add a piece you don’t own." : {
       "comment" : "VoiceOver hint for Preferences"
     },
-    "Choose whether you don’t have it any more, or want to delete it." : {
+    "Choose whether you don’t have it anymore, or want to delete it." : {
       "comment" : "Hint on Remove from closet",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choose whether you don’t have it any more, or want to delete it."
+            "value" : "Choose whether you don’t have it anymore, or want to delete it."
           }
         }
       }
@@ -2867,13 +2867,13 @@
         }
       }
     },
-    "Colour" : {
+    "Color" : {
       "comment" : "Name of the colour swatches row",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Colour"
+            "value" : "Color"
           }
         }
       }
@@ -3397,7 +3397,7 @@
     "Enter a height between 3 and 8 feet, or leave both boxes empty." : {
       "comment" : "Height in feet and inches isn't a number or is out of range"
     },
-    "Enter a number of centimetres between %lld and %lld, or leave it empty." : {
+    "Enter a number of centimeters between %lld and %lld, or leave it empty." : {
       "comment" : "A measurement isn't a number or is out of range"
     },
     "Enter a number of inches between %lld and %lld, or leave it empty." : {
@@ -3633,7 +3633,7 @@
         }
       }
     },
-    "Favourites" : {
+    "Favorites" : {
       "comment" : "Suitcases: heading over the three favourites"
     },
     "Feedback" : {
@@ -3794,7 +3794,7 @@
     "For example: the hamper didn’t open Laundry." : {
       "comment" : "Send feedback: the empty field's prompt"
     },
-    "For example: your favourite jeans or a blazer that fits perfectly." : {
+    "For example: your favorite jeans or a blazer that fits perfectly." : {
       "comment" : "Shown only while she has no fitting pieces (LR-13.3)"
     },
     "For now each choice adds a sample picture." : {
@@ -4111,13 +4111,13 @@
     "I already use Nifty Outfit Nook" : {
       "comment" : "Onboarding: the welcome's text button, straight to Home"
     },
-    "I don’t have it any more" : {
+    "I don’t have it anymore" : {
       "comment" : "Remove from closet choice",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "I don’t have it any more"
+            "value" : "I don’t have it anymore"
           }
         }
       }
@@ -4361,7 +4361,7 @@
         }
       }
     },
-    "It isn’t in your closet any more" : {
+    "It isn’t in your closet anymore" : {
       "comment" : "Style Me: the starting piece was removed"
     },
     "It leaves your closet, suitcases and styling. Your saved looks keep it." : {
@@ -4415,7 +4415,7 @@
     "Its details show here, next to your closet." : {
       "comment" : "Beside Closet's grid on iPad, before she picks a piece"
     },
-    "Its look isn’t in Saved Looks any more. The picture stays until you delete it." : {
+    "Its look isn’t in Saved Looks anymore. The picture stays until you delete it." : {
       "comment" : "Picture detail: its look was deleted"
     },
     "Its look, and deleting it" : {
@@ -4482,13 +4482,13 @@
         }
       }
     },
-    "Jewellery" : {
+    "Jewelry" : {
       "comment" : "Type of piece, within its kind",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jewellery"
+            "value" : "Jewelry"
           }
         }
       }
@@ -4499,7 +4499,7 @@
     "Just for this outfit. Your usual fit stays the same." : {
       "comment" : "Comfort sheet (LR-18)"
     },
-    "Keep a favourite" : {
+    "Keep a favorite" : {
       "comment" : "Your looks tour, Save look title"
     },
     "Keep current" : {
@@ -5041,7 +5041,7 @@
     "Make a picture" : {
       "comment" : "Try it on sheet button"
     },
-    "Make a suitcase for a trip, a place or a few favourite pieces." : {
+    "Make a suitcase for a trip, a place or a few favorite pieces." : {
       "comment" : "Suitcases tour, step 1"
     },
     "Make another" : {
@@ -5272,13 +5272,13 @@
     "Most of your data is deleted, but not: %@. Try again to finish." : {
       "comment" : "Delete my data: some parts failed, with their names"
     },
-    "Multicolour" : {
+    "Multicolor" : {
       "comment" : "Colour name",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Multicolour"
+            "value" : "Multicolor"
           }
         }
       }
@@ -6420,7 +6420,7 @@
     "Photos aren’t built yet. For now each photo choice adds the same example photo, and nothing asks for your camera or photos." : {
       "comment" : "Add a piece: under the choices, while photos are a stand-in"
     },
-    "Pick a colour to set how strongly it’s used and where." : {
+    "Pick a color to set how strongly it’s used and where." : {
       "comment" : "Colour sheet note before a colour is picked"
     },
     "Pick a look" : {
@@ -6471,7 +6471,7 @@
     "Pictures need a connection" : {
       "comment" : "Try it on sheet: offline"
     },
-    "Piece names, kinds and colours, the occasion and the weather, when you tap Style me. Never your photos or your name." : {
+    "Piece names, kinds and colors, the occasion and the weather, when you tap Style me. Never your photos or your name." : {
       "comment" : "Privacy and terms: what Style Me would send"
     },
     "Piece to swap" : {
@@ -7031,7 +7031,7 @@
     "Saved looks work without pictures or credits." : {
       "comment" : "Make your own look: under Save once she typed a name"
     },
-    "Saved looks work without pictures or credits. An empty name is filled in from the colours." : {
+    "Saved looks work without pictures or credits. An empty name is filled in from the colors." : {
       "comment" : "Make your own look: under Save while it can be saved"
     },
     "Saved looks, looks you made, and earlier results" : {
@@ -7341,7 +7341,7 @@
     "Simulated. Leaving stops it, and nothing is kept." : {
       "comment" : "Try it on sheet, while making"
     },
-    "Single favourite pieces can still come back. Only whole outfits are spaced out." : {
+    "Single favorite pieces can still come back. Only whole outfits are spaced out." : {
       "comment" : "Profile's repeat sheet note (LR-10)"
     },
     "Size" : {
@@ -8044,13 +8044,13 @@
     "Thank you" : {
       "comment" : "Send feedback: after sending"
     },
-    "That copy isn’t open any more. Pick it again." : {
+    "That copy isn’t open anymore. Pick it again." : {
       "comment" : "Backups: the checked copy was cleared",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "That copy isn’t open any more. Pick it again."
+            "value" : "That copy isn’t open anymore. Pick it again."
           }
         }
       }
@@ -8203,13 +8203,13 @@
     "The copy of your closet kept in your iCloud" : {
       "comment" : "Delete my account: under Your iCloud copy"
     },
-    "The first one you picked is the main colour." : {
+    "The first one you picked is the main color." : {
       "comment" : "Add a piece: under the colours when several are picked",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The first one you picked is the main colour."
+            "value" : "The first one you picked is the main color."
           }
         }
       }
@@ -8285,7 +8285,7 @@
     "The stylist is taking a break. Your closet and looks work as usual." : {
       "comment" : "Cloud limit: the stylist is switched off on the server"
     },
-    "The suitcase you were styling from isn’t there any more, so Style Me uses Main closet." : {
+    "The suitcase you were styling from isn’t there anymore, so Style Me uses Main closet." : {
       "comment" : "Suitcases: the remembered suitcase was deleted or archived"
     },
     "The three versions, saving, trying on and swapping" : {
@@ -8460,7 +8460,7 @@
     "This look didn’t load" : {
       "comment" : "Look detail error title"
     },
-    "This look isn’t saved any more" : {
+    "This look isn’t saved anymore" : {
       "comment" : "Look detail: the look is gone"
     },
     "This picture is simulated from the look’s pieces alone, with no one wearing them. Pictures show the style, not the exact fit." : {
@@ -8486,13 +8486,13 @@
         }
       }
     },
-    "This piece isn’t in your closet any more" : {
+    "This piece isn’t in your closet anymore" : {
       "comment" : "Garment detail: the piece was deleted elsewhere",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This piece isn’t in your closet any more"
+            "value" : "This piece isn’t in your closet anymore"
           }
         }
       }
@@ -8500,7 +8500,7 @@
     "This suitcase didn’t load" : {
       "comment" : "Suitcase error title"
     },
-    "This suitcase isn’t there any more" : {
+    "This suitcase isn’t there anymore" : {
       "comment" : "Style Me when the suitcase source was removed or archived"
     },
     "This test build can start with sample clothes, or with nothing." : {
@@ -9593,7 +9593,7 @@
     "Your face never leaves your phone. A photo of your body, without your face and on a plain backdrop, and your clothing photos go to Black Forest Labs, who may keep them and use them to improve their models. On the way, our server holds them, encrypted, for up to 30 minutes while your picture is made, then deletes them." : {
       "comment" : "Under every try-on picture (33a)"
     },
-    "Your favourite outfits" : {
+    "Your favorite outfits" : {
       "comment" : "Saved Looks tour, step 1 title"
     },
     "Your first name" : {
@@ -9605,7 +9605,7 @@
     "Your free month ends %@. Then it renews monthly until you cancel." : {
       "comment" : "Styling access: trial, price unknown. The argument is a date."
     },
-    "Your free month ends %@. You’ve cancelled, so nothing will be charged." : {
+    "Your free month ends %@. You’ve canceled, so nothing will be charged." : {
       "comment" : "Styling access: trial, cancelled. The argument is a date."
     },
     "Your iCloud copy" : {
@@ -10231,7 +10231,7 @@
     "That took too long. Your note is saved here. Tap Send again to try once more." : {
       "comment" : "Send feedback: the server didn't answer in time"
     },
-    "You’re not signed in any more. Your note is saved here." : {
+    "You’re not signed in anymore. Your note is saved here." : {
       "comment" : "Send feedback: the session ended"
     },
     "You’ve sent a lot of notes. Try again in %@." : {
@@ -10336,7 +10336,7 @@
     "neutrals with a touch of %@" : {
       "comment" : "Quick ideas why line: neutrals and one colour"
     },
-    "a mix of your colours" : {
+    "a mix of your colors" : {
       "comment" : "Quick ideas why line: several colours"
     },
     ", with a layer for the wet weather" : {

@@ -90,7 +90,7 @@ struct SuitcasesPage: View {
                     NookBanner(
                         String(
                             localized:
-                                "The suitcase you were styling from isn’t there any more, so Style Me uses Main closet.",
+                                "The suitcase you were styling from isn’t there anymore, so Style Me uses Main closet.",
                             bundle: .module, comment: "Suitcases: the remembered suitcase was deleted or archived"),
                         systemImage: "info.circle", tone: .neutral
                     )

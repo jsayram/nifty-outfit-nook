@@ -63,7 +63,7 @@ import Models
         ]
 
         private static let adjectives = [
-            "Soft", "Everyday", "Favourite", "Cozy", "Smart", "Light", "Classic", "Linen", "Cotton", "Wool", "Silky",
+            "Soft", "Everyday", "Favorite", "Cozy", "Smart", "Light", "Classic", "Linen", "Cotton", "Wool", "Silky",
             "Striped", "Plain", "Cropped", "Long",
         ]
 

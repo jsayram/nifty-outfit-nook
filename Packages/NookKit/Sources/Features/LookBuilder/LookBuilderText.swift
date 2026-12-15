@@ -89,7 +89,7 @@ enum LookBuilderText {
 
     static var readyLine: String {
         String(
-            localized: "Saved looks work without pictures or credits. An empty name is filled in from the colours.",
+            localized: "Saved looks work without pictures or credits. An empty name is filled in from the colors.",
             bundle: .module, comment: "Make your own look: under Save while it can be saved")
     }
 
