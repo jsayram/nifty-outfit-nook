@@ -14,6 +14,7 @@ struct BackupsScreen: View {
     @Environment(\.backupRestored) private var backupRestored
     @State private var model = BackupsModel()
     @State private var isAskingUndo = false
+    @State private var toast: NookToastMessage?
 
     var body: some View {
         BackupsPage(
@@ -53,11 +54,18 @@ struct BackupsScreen: View {
         }
         .alert(BackupsText.undoTitle, isPresented: $isAskingUndo) {
             Button(BackupsText.undoTitle, role: .destructive) {
-                Task { if await model.undoRestore() { backupRestored() } }
+                $toast.undoing {
+                    guard await model.undoRestore() else { throw BackupError.nothingToRestore }
+                    backupRestored()
+                }
             }
             Button(BackupsText.cancel, role: .cancel) {}
         } message: {
             Text(BackupsText.askUndoMessage)
+        }
+        .overlay {
+            Color.clear
+                .nookToast($toast)
         }
         .task {
             model.service = services.backups

@@ -51,6 +51,11 @@ struct AppToursSheet: View {
                 }
             }
             NookDivider()
+            // Over the two controls, so it shows without scrolling past them.
+            if note == .failed {
+                FieldProblemNote(message: ProfileText.failed)
+                    .accessibilityIdentifier("appTours.failed")
+            }
             SettingsSwitchRow(
                 title: AppToursText.switchTitle, detail: AppToursText.switchDetail, systemImage: "lightbulb",
                 isOn: showsTips ?? true, identifier: "appTours.showTips"
@@ -68,7 +73,7 @@ struct AppToursSheet: View {
             }
             .accessibilityHint(Text(AppToursText.resetHint))
             .accessibilityIdentifier("appTours.reset")
-            if let note {
+            if let note, note != .failed {
                 Text(note.text)
                     .nookTextStyle(.note)
                     .foregroundStyle(.nook.textSecondary)

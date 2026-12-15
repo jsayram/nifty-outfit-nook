@@ -179,8 +179,9 @@ struct ClosetScreen: View {
             change.message, systemImage: "checkmark",
             actionTitle: String(localized: "Undo", bundle: .module, comment: "Toast action")
         ) {
-            Task {
-                try? await change.undo(in: services)
+            $toast.undoing {
+                try await change.undo(in: services)
+            } finally: {
                 suitcaseChanges += 1
                 await model.load(from: services)
             }
@@ -229,8 +230,9 @@ struct ClosetScreen: View {
             removal.message, systemImage: "checkmark",
             actionTitle: String(localized: "Undo", bundle: .module, comment: "Toast action")
         ) {
-            Task {
-                try? await removal.undo(in: closet)
+            $toast.undoing {
+                try await removal.undo(in: closet)
+            } finally: {
                 await model.load(from: services)
             }
         }

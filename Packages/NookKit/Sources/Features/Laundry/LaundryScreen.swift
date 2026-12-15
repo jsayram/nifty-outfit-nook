@@ -151,7 +151,7 @@ struct LaundryScreen: View {
                 toast = NookToastMessage(
                     LaundryText.markedClean(names), systemImage: "checkmark", actionTitle: SuitcasesText.undo
                 ) {
-                    Task { try? await model.undoClean(cleaned, in: services) }
+                    $toast.undoing { try await model.undoClean(cleaned, in: services) }
                 }
             } catch {
                 toast = NookToastMessage(SuitcasesText.failed, systemImage: "exclamationmark.circle")

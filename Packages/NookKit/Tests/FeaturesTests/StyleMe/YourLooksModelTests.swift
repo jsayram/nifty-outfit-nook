@@ -296,6 +296,26 @@ struct YourLooksModelTests {
         let model = await styledLooks(services: services)
         #expect(model.status == .failed(.closetUnavailable))
         #expect(await stylist.calls == 0)
+        // The Saved tab says it didn't load too, not that she has no saved looks (N5).
+        #expect(model.looksUnavailable)
+        #expect(model.savedLooks.isEmpty)
+    }
+
+    /// N5: Try again on the Saved tab, after the closet couldn't be read, reads her pieces too:
+    /// the saved looks are drawn from them.
+    @Test func savedLooksComeBackWithTheirPieces() async {
+        var services = yourLooksServices()
+        let closet = HeldClosetStore(services.closet)
+        services.closet = closet
+        await closet.failReads(true)
+        let model = await styledLooks(services: services)
+        #expect(model.looksUnavailable)
+        #expect(model.garments.isEmpty)
+
+        await closet.failReads(false)
+        await model.reloadLooks()
+        #expect(!model.looksUnavailable)
+        #expect(!model.garments.isEmpty)
     }
 
     // MARK: Styling and cancelling

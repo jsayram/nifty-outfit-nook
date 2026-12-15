@@ -113,10 +113,10 @@ struct WeatherCitySheet: View {
         case .searching:
             Text(WeatherText.searching).nookTextStyle(.note).foregroundStyle(.nook.textSecondary)
         case .none:
-            Text(WeatherText.noMatch).nookTextStyle(.note).foregroundStyle(.nook.textSecondary)
+            FieldProblemNote(message: WeatherText.noMatch)
                 .accessibilityIdentifier("weather.noMatch")
         case .failed:
-            Text(WeatherText.searchFailed).nookTextStyle(.note).foregroundStyle(.nook.textSecondary)
+            FieldProblemNote(message: WeatherText.searchFailed)
                 .accessibilityIdentifier("weather.searchFailed")
         case .results(let places):
             VStack(spacing: NookSpacing.xxSmall) {

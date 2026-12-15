@@ -162,7 +162,7 @@ struct GarmentDetailScreen: View {
                     systemImage: "checkmark",
                     actionTitle: String(localized: "Undo", bundle: .module, comment: "Toast action")
                 ) {
-                    Task { try? await model.setLaundry(previous, in: closet) }
+                    $toast.undoing { _ = try await model.setLaundry(previous, in: closet) }
                 }
             } catch {
                 toast = Self.failureToast
@@ -183,7 +183,7 @@ struct GarmentDetailScreen: View {
                     systemImage: "checkmark",
                     actionTitle: String(localized: "Undo", bundle: .module, comment: "Toast action")
                 ) {
-                    Task { try? await model.forget(kept, in: closet) }
+                    $toast.undoing { try await model.forget(kept, in: closet) }
                 }
             } catch {
                 toast = Self.failureToast

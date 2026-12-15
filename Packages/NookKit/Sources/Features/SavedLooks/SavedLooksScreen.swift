@@ -155,7 +155,8 @@ struct SavedLooksScreen: View {
                 retry: reload,
                 openPicture: { openPicture($0.id) },
                 openLook: { openLook($0.id) },
-                undoPictureDelete: undoPictureDelete
+                undoPictureDelete: undoPictureDelete,
+                openStyleMe: { path.append(.closet(.styleMeFrom(nil))) }
             ),
             part: part,
             current: layout.showsDetailBeside ? current : nil,
@@ -251,7 +252,7 @@ struct SavedLooksScreen: View {
     @ViewBuilder private func screen(for destination: SavedLooksDestination) -> some View {
         switch destination {
         case .makeYourOwnLook:
-            LookBuilderScreen()
+            LookBuilderScreen(addPiece: { path.append(.closet(.addPiece(.photo))) })
         case .look(let id):
             lookDetail(id, isBeside: false)
         case .picture(let id):
@@ -289,7 +290,7 @@ struct SavedLooksScreen: View {
                 toast = NookToastMessage(
                     LookDetailText.savedToast, systemImage: "heart.fill", actionTitle: YourLooksText.undo
                 ) {
-                    Task { try? await model.undoSave(before, using: services) }
+                    $toast.undoing { try await model.undoSave(before, using: services) }
                 }
             } catch {
                 toast = NookToastMessage(LookDetailText.failedToast, systemImage: "exclamationmark.circle")
@@ -304,8 +305,9 @@ struct SavedLooksScreen: View {
             change.message, systemImage: "checkmark",
             actionTitle: String(localized: "Undo", bundle: .module, comment: "Toast action")
         ) {
-            Task {
-                try? await change.undo(in: services)
+            $toast.undoing {
+                try await change.undo(in: services)
+            } finally: {
                 suitcaseChanges += 1
             }
         }
@@ -365,8 +367,9 @@ struct SavedLooksScreen: View {
 
     private func undoPictureDelete() {
         toast = nil
-        Task {
-            await model.undoLastPictureRemoval(using: services)
+        $toast.undoing {
+            try await model.undoLastPictureRemoval(using: services)
+        } finally: {
             changes += 1
         }
     }
@@ -389,7 +392,7 @@ struct SavedLooksScreen: View {
 
     private func undoDelete() {
         toast = nil
-        Task { await model.undoLastRemoval(using: services) }
+        $toast.undoing { try await model.undoLastRemoval(using: services) }
     }
 
     /// Remove from closet on a look's piece: back to the look, with Undo (LR-16.1). The look now
@@ -403,8 +406,9 @@ struct SavedLooksScreen: View {
             removal.message, systemImage: "checkmark",
             actionTitle: String(localized: "Undo", bundle: .module, comment: "Toast action")
         ) {
-            Task {
-                try? await removal.undo(in: closet)
+            $toast.undoing {
+                try await removal.undo(in: closet)
+            } finally: {
                 changes += 1
                 await model.load(from: services)
             }

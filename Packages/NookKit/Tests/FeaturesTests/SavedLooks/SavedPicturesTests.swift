@@ -134,7 +134,7 @@ struct SavedPicturesTests {
         let grid = await loadedSavedLooks()
         grid.lastPictureRemoval = removal
         await grid.load(from: services, now: TestTime.now)
-        await grid.undoLastPictureRemoval(using: services, now: TestTime.now)
+        try await grid.undoLastPictureRemoval(using: services, now: TestTime.now)
         #expect(grid.lastPictureRemoval == nil)
         #expect(
             ids(grid) == [
@@ -157,7 +157,15 @@ struct SavedPicturesTests {
         let grid = await loadedSavedLooks()
 
         grid.lastPictureRemoval = try await picture("p-stored", services: services).delete()
-        await grid.undoLastPictureRemoval(using: services, now: TestTime.now)
+        // N5: an Undo that fails keeps the picture's file and its Undo.
+        var failing = services
+        failing.pictures = InMemoryTryOnPictureStore(pictures: [], options: StoreOptions(fails: true))
+        await #expect(throws: StoreError.unavailable) {
+            try await grid.undoLastPictureRemoval(using: failing, now: TestTime.now)
+        }
+        #expect(grid.lastPictureRemoval?.picture.id == "p-stored")
+        #expect(files.released.isEmpty)
+        try await grid.undoLastPictureRemoval(using: services, now: TestTime.now)
         #expect(files.released.isEmpty)
 
         grid.lastPictureRemoval = try await picture("p-stored", services: services).delete()

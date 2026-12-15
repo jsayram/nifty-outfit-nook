@@ -205,7 +205,15 @@ struct SavedLooksModelTests {
         #expect(!ids(model).contains("o-weekend"))
         #expect(model.lastRemoval?.name == "Weekend olive and brick")
 
-        await model.undoLastRemoval(using: services, now: TestTime.now)
+        // N5: while the look can't be put back, the line and its Undo stay.
+        var failing = services
+        failing.looks = InMemoryLookStore(looks: [], calendar: TestTime.calendar, options: StoreOptions(fails: true))
+        await #expect(throws: StoreError.unavailable) {
+            try await model.undoLastRemoval(using: failing, now: TestTime.now)
+        }
+        #expect(model.lastRemoval?.look.id == "o-weekend")
+
+        try await model.undoLastRemoval(using: services, now: TestTime.now)
         #expect(model.lastRemoval == nil)
         #expect(
             ids(model) == [

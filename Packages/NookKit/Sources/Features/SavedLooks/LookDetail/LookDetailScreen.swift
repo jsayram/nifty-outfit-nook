@@ -112,7 +112,7 @@ struct LookDetailScreen: View {
                 toast = NookToastMessage(
                     LookDetailText.savedToast, systemImage: "heart.fill", actionTitle: YourLooksText.undo
                 ) {
-                    Task { try? await model.restore(before) }
+                    $toast.undoing { try await model.restore(before) }
                 }
             } catch {
                 toast = NookToastMessage(LookDetailText.failedToast, systemImage: "exclamationmark.circle")
@@ -139,7 +139,7 @@ struct LookDetailScreen: View {
                         LookDetailText.wornTodayToast, systemImage: "checkmark.circle",
                         actionTitle: YourLooksText.undo
                     ) {
-                        Task { try? await model.undo(wear) }
+                        $toast.undoing { try await model.undo(wear) }
                     }
                 }
             } catch {
@@ -174,8 +174,8 @@ struct LookDetailScreen: View {
                 toast = NookToastMessage(
                     message, systemImage: "arrow.left.arrow.right", actionTitle: YourLooksText.undo
                 ) {
-                    Task {
-                        try? await model.restore(before)
+                    $toast.undoing {
+                        try await model.restore(before)
                         toast = NookToastMessage(SwapText.undone, systemImage: "arrow.uturn.backward")
                     }
                 }
