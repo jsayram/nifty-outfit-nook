@@ -59,6 +59,8 @@ final class StylingAccessModel {
     private(set) var groupID: String?
     /// 30b: her picture credits, from the server. Nil when it couldn't say (signed out, offline).
     private(set) var credits: Int?
+    /// D2: what's left of her allowances, from the server. Nil when it couldn't say.
+    private(set) var usage: CloudUsage?
     /// 30b: the picture packs, while they're on sale.
     private(set) var packs: [CreditPackOffer] = []
     /// 30b: packs are sold once try-on pictures cost something (Phase 33); until then pictures
@@ -113,16 +115,27 @@ final class StylingAccessModel {
     /// server once she's bought one).
     var showsPacks: Bool { sellsPacks && credits != nil && !packs.isEmpty }
 
+    /// D2: what's left of one allowance and when more comes back, for its row in What's included.
+    /// Nil without styling access, when the server didn't say, and for try-on while its pictures
+    /// are simulated, which count for nothing.
+    func left(_ category: UsageCategory) -> String? {
+        guard hasAccess, let usage, let allowance = usage.allowance(category) else { return nil }
+        if category == .tryOn, !sellsPacks { return nil }
+        let feature: PaidFeature = category == .tryOn ? .tryOn : .style
+        return AllowanceMeter(allowance, paused: usage.paused.contains(feature), now: now()).summary
+    }
+
     /// Shows a fixed state, for snapshot tests.
     func show(
         status: SubscriptionStatus, offer: SubscriptionOffer?, offerProblem: SubscriptionProblem? = nil,
-        credits: Int? = nil, packs: [CreditPackOffer] = []
+        credits: Int? = nil, packs: [CreditPackOffer] = [], usage: CloudUsage? = nil
     ) {
         self.status = status
         self.offer = offer
         self.offerProblem = offerProblem
         self.credits = credits
         self.packs = packs
+        self.usage = usage
         sellsPacks = !packs.isEmpty
         isLoading = false
     }
@@ -154,7 +167,8 @@ final class StylingAccessModel {
         // A pack paid for earlier but not credited yet (she was signed out, or offline) is
         // claimed now, before the balance is read.
         _ = await services.credits.recoverUnfinished()
-        credits = (try? await services.paid.usage())?.credits
+        usage = try? await services.paid.usage()
+        credits = usage?.credits
         if sellsPacks, packs.isEmpty {
             packs = (try? await services.credits.packs()) ?? []
         }

@@ -422,6 +422,30 @@ struct StylingAccessModelTests {
             StylingAccessText.rowValue(model.subscription, isComplimentary: model.isComplimentary) == "Complimentary")
     }
 
+    /// D2: what's left shows only with styling access, and for try-on only once pictures are real.
+    @Test func saysWhatIsLeftOfEachAllowance() {
+        func usage(paused: Set<PaidFeature> = []) -> CloudUsage {
+            CloudUsage(
+                allowances: [UsageCategory.styleFull, .tryOn].map {
+                    UsageAllowance(
+                        category: $0, usedToday: 3, limitToday: 10, usedThisMonth: 3, limitThisMonth: 30,
+                        resetsAt: TestTime.now.addingTimeInterval(3600))
+                }, paused: paused)
+        }
+        let model = StylingAccessModel(now: { TestTime.now })
+        model.show(status: trial, offer: nil, usage: usage())
+        #expect(model.left(.styleFull)?.hasPrefix("7 of 10 left today. One more comes back") == true)
+        #expect(model.left(.styleQuick) == nil, "The server didn't say")
+        #expect(model.left(.tryOn) == nil, "Simulated pictures count for nothing")
+
+        model.show(status: trial, offer: nil, packs: CreditPackOffer.samples, usage: usage(paused: [.style]))
+        #expect(model.left(.styleFull) == "7 of 10 left today. Taking a break right now")
+        #expect(model.left(.tryOn)?.hasPrefix("7 of 10 left today") == true)
+
+        model.show(status: .none(at: TestTime.now), offer: nil, usage: usage())
+        #expect(model.left(.styleFull) == nil, "No styling access, so nothing is hers yet")
+    }
+
     @Test func tryOnUsesTheMonthFirstThenCredits() async throws {
         var services = services(ScriptedSubscriptionService(status: trial))
         services.tryOnIsSimulated = false
