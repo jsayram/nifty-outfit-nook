@@ -16,10 +16,11 @@ struct SwapActions {
 /// three of her pieces at a time, Show 3 more, the end of the list with See all and Find one,
 /// then Keep current and Use this top, and Remove this piece.
 ///
-/// One calm column on a phone, where Keep current and Use this top stay in view at the bottom. In a wide window (iPad, Phase 15b) the pieces and the look sit on
-/// the left, larger, with the options and buttons beside them (`WidePanes`), as the mockups'
-/// tablet layout has it. No outlines: options sit on soft tints and the chosen one gets a solid
-/// name pill and the Selected trait.
+/// One calm column on a phone, where Keep current and Use this top stay in view at the bottom. In
+/// a wide window (iPad, Phase 15b) the pieces and the look sit on the left, larger, with the
+/// options and buttons beside them (`WidePanes`), as the mockups' tablet layout has it.
+/// No outlines: options sit on soft tints and the chosen one gets a solid name pill and the
+/// Selected trait.
 struct SwapPage: View {
     let model: SwapModel
     var actions = SwapActions()

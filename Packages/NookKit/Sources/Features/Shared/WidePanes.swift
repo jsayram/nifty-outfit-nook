@@ -45,6 +45,8 @@ extension View {
         padding(.horizontal, NookSpacing.screenMargin)
             .padding(.bottom, NookSpacing.xSmall)
             .background(Color.nook.backgroundLow.ignoresSafeArea())
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("pinned.button")
     }
 }
 

@@ -252,16 +252,30 @@ extension XCUIApplication {
     /// without failing if it can't. See `reveal`.
     @MainActor
     func scrollUntilHittable(_ element: XCUIElement, up: Int, down: Int = 0) {
-        if element.isHittable { return }
+        if isClear(element) { return }
         // Start toward it: down first when it's above the middle of the screen.
         let passes = down > 0 && element.frame.midY < frame.midY ? [false, true] : [true, false]
         for dragsUp in passes {
             // `for ... where` would ask on every pass, even once it's found; each ask is a query.
             for _ in 0..<(dragsUp ? up : down) {
                 dragPage(up: dragsUp)
-                if element.isHittable { return }
+                if isClear(element) { return }
             }
         }
+    }
+
+    /// Whether a tap on the middle of `element` reaches it. A button behind the main button that
+    /// Style Me and Swap keep in view (`pinnedOnWall`) says it's hittable, but the tap lands on
+    /// that button's bar.
+    @MainActor
+    private func isClear(_ element: XCUIElement) -> Bool {
+        guard element.isHittable else { return false }
+        let pinned = descendants(matching: .any)["pinned.button"].firstMatch
+        guard pinned.exists else { return true }
+        let frame = element.frame
+        guard pinned.frame.contains(CGPoint(x: frame.midX, y: frame.midY)) else { return true }
+        // The bar's own buttons.
+        return pinned.descendants(matching: .any)[element.identifier].firstMatch.exists
     }
 
     /// Drags the page by a third of the screen and holds still before letting go, so it doesn't
