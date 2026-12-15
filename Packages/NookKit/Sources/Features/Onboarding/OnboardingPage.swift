@@ -63,7 +63,7 @@ struct OnboardingPage<Art: View, Content: View>: View {
             .padding(.top, NookSpacing.large)
             .padding(.bottom, NookSpacing.xLarge)
             .readablePane()
-            .background(Color.nook.floor)
+            .pageFloor()
         }
     }
 

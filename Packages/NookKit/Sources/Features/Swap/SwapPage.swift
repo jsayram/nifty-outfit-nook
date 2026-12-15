@@ -16,7 +16,7 @@ struct SwapActions {
 /// three of her pieces at a time, Show 3 more, the end of the list with See all and Find one,
 /// then Keep current and Use this top, and Remove this piece.
 ///
-/// One calm column on a phone. In a wide window (iPad, Phase 15b) the pieces and the look sit on
+/// One calm column on a phone, where Keep current and Use this top stay in view at the bottom. In a wide window (iPad, Phase 15b) the pieces and the look sit on
 /// the left, larger, with the options and buttons beside them (`WidePanes`), as the mockups'
 /// tablet layout has it. No outlines: options sit on soft tints and the chosen one gets a solid
 /// name pill and the Selected trait.
@@ -25,6 +25,7 @@ struct SwapPage: View {
     var actions = SwapActions()
 
     @Environment(\.closetIsStillImage) private var isStillImage
+    @Environment(\.pinsMainButton) private var pinsMainButton
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.locale) private var locale
 
@@ -39,6 +40,12 @@ struct SwapPage: View {
             } else {
                 TourScrollReader {
                     ScrollView { content }
+                }
+                .safeAreaInset(edge: .bottom, spacing: 0) {
+                    if pinsMainButton {
+                        commit
+                            .pinnedOnWall()
+                    }
                 }
             }
         }
@@ -55,7 +62,7 @@ struct SwapPage: View {
             preview(width: isWide ? Self.wideBundleWidth : Self.bundleWidth)
         } trailing: { _ in
             optionsSection
-            commit
+            if !pinsMainButton { commit }
             removeSection
         }
         .padding(.horizontal, NookSpacing.screenMargin)

@@ -26,7 +26,7 @@ struct StyleMeActions {
 /// (Source, Occasion, Starting piece), the options for this request (Weather, Comfort, Colour,
 /// Preferences), and one Style me button. Each row shows its current value and opens its own
 /// small sheet. Anything that stops or limits the request is said in words next to the row it's
-/// about, with a way forward.
+/// about, with a way forward. On an upright phone the button stays in view while the rest scrolls.
 ///
 /// In a wide window (iPad, Phase 15b) the request sits on the left and the options with Style me
 /// on the right, as the mockups' tablet layout has it (`WidePanes`).
@@ -36,6 +36,9 @@ struct StyleMePage: View {
 
     @Environment(\.locale) private var locale
     @Environment(\.closetIsStillImage) private var isStillImage
+    @Environment(\.pinsMainButton) private var pinsMainButton
+
+    private var showsForm: Bool { model.phase == .loaded && !model.check.issues.contains(.closetEmpty) }
 
     var body: some View {
         Group {
@@ -45,6 +48,12 @@ struct StyleMePage: View {
                 TourScrollReader {
                     ScrollView { content }
                         .centersShortContentInWideWindows()
+                }
+                .safeAreaInset(edge: .bottom, spacing: 0) {
+                    if pinsMainButton, showsForm {
+                        styleMeButton(model.text(locale: locale))
+                            .pinnedOnWall()
+                    }
                 }
             }
         }
@@ -107,7 +116,7 @@ struct StyleMePage: View {
             request(text)
         } trailing: { _ in
             options(text)
-            styleMeButton(text)
+            if !pinsMainButton { styleMeButton(text) }
         }
     }
 

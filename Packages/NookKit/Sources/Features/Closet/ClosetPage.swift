@@ -70,7 +70,7 @@ struct ClosetPage: View {
                 .padding(.top, NookSpacing.medium)
                 .padding(.bottom, NookSpacing.xxxLarge)
                 .frame(maxWidth: .infinity, alignment: .top)
-                .background(Color.nook.floor)
+                .pageFloor()
             }
         case .grid:
             pieces

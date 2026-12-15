@@ -59,7 +59,7 @@ struct SuitcaseDetailPage: View {
                 .padding(.top, NookSpacing.large)
                 .padding(.bottom, NookSpacing.xxxLarge)
                 .readablePane()
-                .background(Color.nook.floor)
+                .pageFloor()
         }
     }
 

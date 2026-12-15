@@ -47,7 +47,7 @@ struct HomeBanner: View {
         .accessibilityElement(children: .contain)
     }
 
-    /// The right-hand edge of the wardrobe with two pieces on its rail.
+    /// The right-hand edge of the wardrobe with two pieces on its rail, or none when her closet is empty.
     private var wardrobe: some View {
         Button {
             open(.wardrobe)
@@ -55,8 +55,10 @@ struct HomeBanner: View {
             ZStack(alignment: .topLeading) {
                 RoomArtImage(.wardrobe)
                     .roomFrame(Self.wardrobe)
-                RoomArtImage(.wardrobeRail)
-                    .roomFrame(Self.rail)
+                if !content.wardrobeIsEmpty {
+                    RoomArtImage(.wardrobeRail)
+                        .roomFrame(Self.rail)
+                }
             }
             .frame(width: Self.wardrobeEdge.width, height: Self.wardrobeEdge.height, alignment: .topLeading)
             .clipped()

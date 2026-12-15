@@ -73,6 +73,7 @@ final class HomeModel {
         guard loads.isCurrent(load) else { return }
         content.source = Self.sourcePlate(
             remembered: profile?.remembered.source ?? .mainCloset, garments: garments, suitcases: suitcases)
+        content.wardrobeIsEmpty = garments.map { !$0.contains(where: \.isInCloset) } ?? false
         content.occasion = profile?.remembered.occasion
         if let looks {
             content.framedLooks = Self.framedLooks(from: looks, garments: garments ?? [])

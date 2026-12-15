@@ -85,6 +85,15 @@ struct FloorBackground: View {
 }
 
 extension View {
+    /// The floor behind a page's words, carried on below them. Without it a page shorter than
+    /// `FloorBackground`'s wall shows a strip of that wall under its last row.
+    func pageFloor() -> some View {
+        background {
+            Color.nook.floor
+                .padding(.bottom, -1200)
+        }
+    }
+
     /// A group of rows or words on the floor sits on a soft tint, since secondary text on the
     /// bare floor is just under 4.5:1 (DesignSystem README, "Contrast").
     func floorCard() -> some View {
