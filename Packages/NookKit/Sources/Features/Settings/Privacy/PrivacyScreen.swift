@@ -163,7 +163,7 @@ struct PrivacyScreen: View {
     /// F1: turning it on shows the consent first; turning it off clears unsent events at once.
     private var analyticsContent: AnalyticsPrivacy {
         AnalyticsPrivacy(
-            isOn: analyticsOn, note: analyticsNote,
+            isOn: analyticsOn, note: analyticsNote, didFail: analyticsNote == AnalyticsText.deleteFailed,
             set: { on in
                 analyticsNote = nil
                 if on {

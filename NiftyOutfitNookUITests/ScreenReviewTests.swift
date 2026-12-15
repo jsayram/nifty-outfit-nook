@@ -64,6 +64,70 @@ final class ScreenReviewTests: XCTestCase {
         Screenshots.save(app, as: "n5-undo-failed")
     }
 
+    /// 3.6.1: a suitcase that can't be saved says so under its name.
+    @MainActor
+    func testASuitcaseThatDidntSaveSaysSo() {
+        let app = launch(["-fixtures", "demo", "-fail", "suitcases-save"])
+        openSuitcases(in: app)
+        let name = app.textFields["field.suitcaseEditor.name"]
+        app.buttons["suitcases.add"].tapUntil(name, appears: Self.wait)
+        name.tapUntilFocused(timeout: Self.wait)
+        name.typeTextAndWait("Lake house", timeout: Self.wait)
+        let failed = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS %@", "That didn’t save. Nothing changed.")).firstMatch
+        app.buttons["suitcaseEditor.save"].tapUntil(failed, appears: Self.wait)
+        Screenshots.save(app, as: "n5-3.6.1-saveFailed")
+    }
+
+    /// 2.6.1: a deletion that didn't finish scrolls up to say so, and counts what's left.
+    @MainActor
+    func testADeletionThatDidntFinishSaysSoInView() {
+        let app = launch(["-fixtures", "demo", "-fail", "closet-save"])
+        app.buttons["home.privacyDrawer"].tapUntil(app.navigationBars["Privacy and terms"], appears: Self.wait)
+        let row = app.buttons["privacy.deleteData"]
+        app.reveal(row, timeout: Self.wait)
+        row.tapUntil(app.navigationBars["Delete my data"], appears: Self.wait)
+        let delete = app.buttons["deleteData.delete"]
+        app.reveal(delete, timeout: Self.wait)
+        let alert = app.alerts["Delete everything?"]
+        delete.tapUntil(alert, appears: Self.wait)
+        alert.buttons["Delete everything"].tapUntilGone(timeout: Self.wait)
+        let result = element("deleteData.incomplete", in: app)
+        XCTAssertTrue(result.waitUntilExists(timeout: Self.wait), "No message")
+        let window = app.windows.firstMatch.frame
+        XCTAssertTrue(
+            waitUntilTrue(timeout: Self.wait) { result.exists && window.contains(result.frame) },
+            "The message is off the screen: \(result.frame)")
+        let looksGone = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "0 looks"))
+        XCTAssertTrue(looksGone.firstMatch.waitUntilExists(timeout: Self.wait), "The counts are from before")
+        Screenshots.save(app, as: "n5-2.6.1-incomplete")
+    }
+
+    /// 5.6: a try-on that fails after she left the sheet says so in the banner.
+    @MainActor
+    func testATryOnThatFailsAfterSheLeavesShowsTheBanner() throws {
+        try skipOnPullRequests("A seeded closet and a job that fails slowly; RealTryOnModelTests covers the banner.")
+        let app = launch(["-closet", "own", "-seed-tryon", "-cloud-tryon", "slow-fails", "-subscription", "active"])
+        let tryOn = app.buttons["lookDetail.tryOn"]
+        let frame = app.buttons.matching(NSPredicate(format: "label == %@", "Saved look: Sweater and trousers"))
+            .firstMatch
+        frame.tapUntil(tryOn, appears: Self.wait)
+        app.reveal(tryOn, timeout: Self.wait)
+        let make = app.buttons["tryOn.make"]
+        tryOn.tapUntil(make, appears: Self.wait)
+        let allow = app.buttons["tryOnConsent.allow"]
+        let leave = app.buttons["tryOn.leave"]
+        make.tapUntil(timeout: Self.wait, else: "Nothing started") { allow.exists || leave.exists }
+        if allow.exists { allow.tapUntil(leave, appears: Self.wait) }
+        leave.tapUntilGone(timeout: Self.wait)
+        let left = Date.now
+        let banner = app.buttons["jobs.banner"]
+        XCTAssertTrue(banner.waitUntilExists(timeout: 90), "No banner")
+        print("N5 banner after \(Date.now.timeIntervalSince(left)) s")
+        XCTAssertEqual(banner.label, "Your try-on picture didn’t finish, Tap to try again.")
+        Screenshots.save(app, as: "n5-5.6-tryOnFailed")
+    }
+
     // MARK: Main buttons in view
 
     /// 2.1, 4.1.3: the main button shows whole, over the tab bar, before any scrolling.

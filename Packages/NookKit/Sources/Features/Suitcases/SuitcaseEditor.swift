@@ -58,6 +58,12 @@ struct SuitcaseEditor: View {
         _showsProblem = State(initialValue: purpose == .edit)
     }
 
+    /// The line under the name: what's wrong with it once that shows, otherwise a save that failed.
+    static func note(for problem: NameProblem?, showsProblem: Bool, didFail: Bool) -> String? {
+        if showsProblem, let problem { return SuitcasesText.nameLine(for: problem) }
+        return didFail ? SuitcasesText.failed : nil
+    }
+
     var body: some View {
         let problem = problem(name)
         VStack(alignment: .leading, spacing: NookSpacing.large) {
@@ -67,8 +73,7 @@ struct SuitcaseEditor: View {
                     localized: "For example, Beach week", bundle: .module,
                     comment: "Prompt in a new suitcase's name field"),
                 text: $name,
-                problem: showsProblem
-                    ? problem.map(SuitcasesText.nameLine(for:)) : (didFail ? SuitcasesText.failed : nil),
+                problem: Self.note(for: problem, showsProblem: showsProblem, didFail: didFail),
                 identifier: "suitcaseEditor.name", focus: $focus, focusValue: .name)
             pictures
             NookButton(

@@ -72,7 +72,7 @@ struct BackupFlowSheet: View {
         case .restoring: working(BackupsText.restoring)
         case .restored(let outcome): restored(outcome)
         case .failed(let error):
-            NookBanner(BackupsText.failed(error), systemImage: "exclamationmark.triangle", tone: .warning)
+            NookBanner(BackupsText.failed(error, in: flow), systemImage: "exclamationmark.triangle", tone: .warning)
                 .accessibilityIdentifier("backups.failed")
             doneButton
         }
@@ -147,10 +147,9 @@ struct BackupFlowSheet: View {
         )
         .onChange(of: model.unlockPassphrase) { model.wrongPassphrase = false }
         if model.wrongPassphrase {
-            Text(BackupsText.wrongPassphrase)
-                .nookTextStyle(.note)
-                .foregroundStyle(.nook.textSecondary)
+            FieldProblemNote(message: BackupsText.wrongPassphrase)
                 .accessibilityIdentifier("backups.wrongPassphrase")
+                .onAppear { CloudProblemText.announce(BackupsText.wrongPassphrase) }
         }
         NookButton(BackupsText.open, systemImage: "lock.open", fillsWidth: true) {
             Task { await model.unlock() }

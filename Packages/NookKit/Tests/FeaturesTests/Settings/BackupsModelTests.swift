@@ -106,7 +106,11 @@ struct BackupsModelTests {
         model.unlockPassphrase = ScriptedBackups.passphrase
         await model.unlock()
         #expect(model.step == .failed(.damaged))
-        #expect(BackupsText.failed(.damaged) == "This copy is damaged or incomplete, so nothing was restored.")
+        #expect(
+            BackupsText.failed(.damaged, in: .restore)
+                == "This copy is damaged or incomplete, so nothing was restored.")
+        // Check never restores, so it only says what it found.
+        #expect(BackupsText.failed(.damaged, in: .check) == "This copy is damaged or incomplete.")
     }
 
     @Test func undoRestoreAsksTheRootToReload() async {

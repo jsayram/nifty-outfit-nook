@@ -1488,6 +1488,17 @@
     "They send back the dressed picture, and your iPhone puts your face back in. The finished picture is saved only on your iPhone (and your iCloud if sync is on)." : {
       "comment" : "Try-on consent"
     },
+    "This copy is damaged or incomplete." : {
+      "comment" : "Backups: Check a copy found the copy damaged",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This copy is damaged or incomplete."
+          }
+        }
+      }
+    },
     "This happens on your iPhone. Nothing has been sent yet." : {
       "comment" : "Try-on loading screen: the phone's own steps"
     },

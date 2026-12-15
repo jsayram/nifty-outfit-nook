@@ -52,6 +52,7 @@ struct StylingAccessPage: View {
             } else if model.cloudUnavailable {
                 // 32b (L9): no backend in this build, so no offer, no packs and no restore.
                 CloudUnavailableNote(message: StylingAccessText.unavailable)
+                    .padding(NookSpacing.medium)
                     .floorCard()
                 SettingsGroup(header: StylingAccessText.freeHeader) {
                     SettingsNote(StylingAccessText.freeDetail)

@@ -21,6 +21,16 @@ struct SuitcasesModelTests {
         return model
     }
 
+    /// 3.6.1: typing a name turns its checks on, and a failed save still has to say so.
+    @Test func aFailedSaveShowsAfterSheTypedAName() {
+        #expect(SuitcaseEditor.note(for: nil, showsProblem: true, didFail: true) == SuitcasesText.failed)
+        #expect(SuitcaseEditor.note(for: nil, showsProblem: true, didFail: false) == nil)
+        // A problem with the name comes first, once it shows.
+        let empty = SuitcasesText.nameLine(for: .empty)
+        #expect(SuitcaseEditor.note(for: .empty, showsProblem: true, didFail: true) == empty)
+        #expect(SuitcaseEditor.note(for: .empty, showsProblem: false, didFail: false) == nil)
+    }
+
     @Test func demoShowsThreeFavouritesSeeAllAndTheMainCloset() async {
         // RD-09.1: five active suitcases, the three most recently used first.
         let model = await loaded(services())
