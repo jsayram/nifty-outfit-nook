@@ -110,6 +110,11 @@ enum SavedLooksText {
             comment: "Saved Looks, All: nothing at all")
     }
 
+    static var openStyleMe: String {
+        String(
+            localized: "Open Style Me", bundle: .module, comment: "Saved Looks, All with no looks: opens Style Me")
+    }
+
     static var noMatchesAllTitle: String {
         String(localized: "No looks match in All", bundle: .module, comment: "Saved Looks, All: nothing matches")
     }

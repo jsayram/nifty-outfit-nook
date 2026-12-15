@@ -18,6 +18,8 @@ struct PiecePicker: View {
     /// Shown when the scope holds nothing at all.
     let emptyTitle: String
     let emptyMessage: String
+    /// Add a piece, for an empty picker that offers it.
+    var addPiece: (() -> Void)?
     let choose: (Garment.ID) -> Void
 
     var body: some View {
@@ -29,8 +31,15 @@ struct PiecePicker: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             if model.isEmpty {
-                NookEmptyState(emptyTitle, message: emptyMessage, systemImage: "hanger")
-                    .accessibilityIdentifier("picker.empty")
+                if let addPiece {
+                    NookEmptyState(emptyTitle, message: emptyMessage, systemImage: "hanger") {
+                        NookButton(SharedText.addPiece, systemImage: "plus", fillsWidth: true, action: addPiece)
+                            .accessibilityIdentifier("picker.addPiece")
+                    }
+                } else {
+                    NookEmptyState(emptyTitle, message: emptyMessage, systemImage: "hanger")
+                        .accessibilityIdentifier("picker.empty")
+                }
             } else {
                 NookSearchField(prompt, text: $model.searchText, onSubmit: model.applySearchNow)
                 ClosetFilters(model: model)

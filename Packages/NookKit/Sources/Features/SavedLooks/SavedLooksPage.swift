@@ -16,6 +16,8 @@ struct SavedLooksActions {
     var openLook: (Look) -> Void = { _ in }
     /// Undo on the line about a picture she just deleted.
     var undoPictureDelete: () -> Void = {}
+    /// Open Style Me, on All with no looks at all.
+    var openStyleMe: () -> Void = {}
 }
 
 /// What shows beside the grid in a wide window (Phase 15b): a look's detail or a picture's.
@@ -74,6 +76,7 @@ struct SavedLooksPage: View {
     var opensBeside = false
 
     @Environment(\.closetIsStillImage) private var isStillImage
+    @Environment(\.services) private var services
     /// Goes up by one for each Command-F, which puts the keyboard in the search field.
     @State private var searchFocusRequest = 0
 
@@ -408,10 +411,17 @@ struct SavedLooksPage: View {
 
     /// All with no looks at all: Style Me results show here, saved or not.
     private var emptyAll: some View {
-        NookEmptyState(SavedLooksText.emptyAllTitle, message: SavedLooksText.emptyAllMessage, systemImage: "bookmark")
-            .stateCard()
-            .padding(.top, NookSpacing.large)
-            .accessibilityIdentifier("savedLooks.emptyAll")
+        NookEmptyState(SavedLooksText.emptyAllTitle, message: SavedLooksText.emptyAllMessage, systemImage: "bookmark") {
+            NookButton(
+                SavedLooksText.openStyleMe, systemImage: "sparkles", fillsWidth: true, action: actions.openStyleMe
+            )
+            .accessibilityIdentifier("savedLooks.emptyAll.styleMe")
+        }
+        .stateCard()
+        .padding(.top, NookSpacing.large)
+        // A container, so the button keeps its own identifier.
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("savedLooks.emptyAll")
     }
 
     // MARK: Pictures (12b)
@@ -467,7 +477,8 @@ struct SavedLooksPage: View {
     private var picturesEmpty: some View {
         NookEmptyState(TryOnText.emptyTitle, message: TryOnText.emptyMessage, systemImage: "camera") {
             VStack(alignment: .leading, spacing: NookSpacing.small) {
-                ForEach(Array(TryOnText.emptySteps.enumerated()), id: \.offset) { index, step in
+                ForEach(Array(TryOnText.emptySteps(simulated: services.simulatesTryOn).enumerated()), id: \.offset) {
+                    index, step in
                     HStack(alignment: .firstTextBaseline, spacing: NookSpacing.small) {
                         Text(verbatim: "\(index + 1).")
                             .nookTextStyle(.label)

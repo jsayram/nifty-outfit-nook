@@ -11,8 +11,14 @@ struct LookBuilderScreen: View {
     @State private var model: LookBuilderModel
     @State private var picker: ClosetModel?
     @State private var toast: NookToastMessage?
+    /// Add a piece on the empty picker: the sheet closes first, then the screen opens.
+    @State private var addsPieceNext = false
 
-    init(startingPieceID: Garment.ID? = nil) {
+    private let addPiece: () -> Void
+
+    /// - Parameter addPiece: opens Add a piece, from a picker with nothing in it.
+    init(startingPieceID: Garment.ID? = nil, addPiece: @escaping () -> Void) {
+        self.addPiece = addPiece
         _model = State(initialValue: LookBuilderModel(startingPieceID: startingPieceID))
     }
 
@@ -27,7 +33,14 @@ struct LookBuilderScreen: View {
         )
         .navigationTitle(LookBuilderText.title)
         .navigationBarTitleDisplayMode(.inline)
-        .nookSheet(item: $picker, title: { _ in LookBuilderText.pickerTitle }, detents: [.large]) { picker in
+        .nookSheet(
+            item: $picker, title: { _ in LookBuilderText.pickerTitle }, detents: [.large],
+            onDismiss: {
+                guard addsPieceNext else { return }
+                addsPieceNext = false
+                addPiece()
+            }
+        ) { picker in
             PiecePicker(
                 model: picker,
                 lead: LookBuilderText.pickerLead,
@@ -38,8 +51,12 @@ struct LookBuilderScreen: View {
                     localized: "No pieces to add yet", bundle: .module,
                     comment: "Make your own look: picker with nothing she can wear"),
                 emptyMessage: String(
-                    localized: "Pieces in the wash or away don’t show here. Add a piece in Closet to build a look.",
-                    bundle: .module, comment: "Make your own look: empty picker")
+                    localized: "Pieces in the wash or away don’t show here. Add a piece to build a look.",
+                    bundle: .module, comment: "Make your own look: empty picker"),
+                addPiece: {
+                    addsPieceNext = true
+                    self.picker = nil
+                }
             ) { id in
                 model.add(id)
                 self.picker = nil

@@ -256,7 +256,7 @@ struct AllSuitcasesPage: View {
                 .padding(.top, NookSpacing.medium)
                 .padding(.bottom, NookSpacing.xxxLarge)
                 .readablePane()
-                .background(Color.nook.floor)
+                .pageFloor()
         }
     }
 
