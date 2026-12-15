@@ -8,7 +8,8 @@ enum AddPieceTour {
         static let words = TourAnchorID("addPiece.words")
     }
 
-    static var definition: TourDefinition {
+    /// - Parameter usesSamples: photos are a stand-in (`GarmentEditorModel.usesSystemPicker` is off).
+    static func definition(usesSamples: Bool) -> TourDefinition {
         .gotIt(
             .addPiece,
             steps: [
@@ -17,10 +18,14 @@ enum AddPieceTour {
                     title: String(localized: "Add a photo", bundle: .module, comment: "Add a piece tour, step 1 title"),
                     // The mockup's "These buttons use an example photo in this preview" now says
                     // what this build does.
-                    message: String(
-                        localized:
-                            "Choose a photo, or take one, to add your piece. For now each one adds a sample picture.",
-                        bundle: .module, comment: "Add a piece tour, step 1")),
+                    message: usesSamples
+                        ? String(
+                            localized:
+                                "Choose a photo, or take one, to add your piece. For now each one adds a sample picture.",
+                            bundle: .module, comment: "Add a piece tour, step 1, while photos are a stand-in")
+                        : String(
+                            localized: "Choose a photo, or take one, to add your piece.", bundle: .module,
+                            comment: "Add a piece tour, step 1, with real photos")),
                 TourStep(
                     Anchor.words,
                     title: String(
@@ -41,7 +46,8 @@ enum EditPieceTour {
         static let save = TourAnchorID("editPiece.save")
     }
 
-    static var definition: TourDefinition {
+    /// - Parameter usesSamples: photos are a stand-in (`GarmentEditorModel.usesSystemPicker` is off).
+    static func definition(usesSamples: Bool) -> TourDefinition {
         .gotIt(
             .editPiece,
             steps: [
@@ -49,9 +55,13 @@ enum EditPieceTour {
                     Anchor.photo,
                     title: String(
                         localized: "The picture", bundle: .module, comment: "Edit a piece tour, step 1 title"),
-                    message: String(
-                        localized: "Add or change the photo here. For now it adds a sample picture.",
-                        bundle: .module, comment: "Edit a piece tour, step 1")),
+                    message: usesSamples
+                        ? String(
+                            localized: "Add or change the photo here. For now it adds a sample picture.",
+                            bundle: .module, comment: "Edit a piece tour, step 1, while photos are a stand-in")
+                        : String(
+                            localized: "Add or change the photo here.", bundle: .module,
+                            comment: "Edit a piece tour, step 1, with real photos")),
                 TourStep(
                     Anchor.name,
                     title: String(

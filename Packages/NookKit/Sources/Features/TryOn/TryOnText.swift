@@ -151,14 +151,18 @@ enum TryOnText {
     }
 
     /// How to make a picture, step by step.
-    static var emptySteps: [String] {
+    static func emptySteps(simulated: Bool) -> [String] {
         [
             String(
                 localized: "Save a look, from Style Me or with Make your own.", bundle: .module,
                 comment: "Pictures tab empty state: step 1"),
-            String(
-                localized: "Open the look and tap Try it on. Pictures in this test build are simulated.",
-                bundle: .module, comment: "Pictures tab empty state: step 2"),
+            simulated
+                ? String(
+                    localized: "Open the look and tap Try it on. Pictures in this test build are simulated.",
+                    bundle: .module, comment: "Pictures tab empty state: step 2, while pictures are simulated")
+                : String(
+                    localized: "Open the look and tap Try it on.", bundle: .module,
+                    comment: "Pictures tab empty state: step 2, with real try-on pictures"),
         ]
     }
 

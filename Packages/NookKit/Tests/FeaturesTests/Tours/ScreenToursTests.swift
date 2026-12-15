@@ -17,8 +17,9 @@ struct ScreenToursTests {
             HomeTour.definition(for: .phoneRoom), HomeTour.definition(for: .iPadRoom),
             HomeTour.definition(for: .largeText), HomeTour.definition(for: .sideways),
             ClosetTour.definition(detailBeside: false), ClosetTour.definition(detailBeside: true),
-            GarmentTour.definition, AddPieceTour.definition, StyleMeTour.definition,
-            YourLooksTour.definition(hasVersions: true), YourLooksTour.definition(hasVersions: false),
+            GarmentTour.definition, AddPieceTour.definition(usesSamples: true), StyleMeTour.definition,
+            YourLooksTour.definition(hasVersions: true, simulatesTryOn: true),
+            YourLooksTour.definition(hasVersions: false, simulatesTryOn: true),
             SwapTour.definition, LookBuilderTour.definition, SavedLooksTour.definition, LookTour.definition,
             PictureTour.definition, SuitcasesTour.definition, SuitcaseTour.definition(hasPieces: true),
             SuitcaseTour.definition(hasPieces: false), LaundryTour.definition(hasScope: true),
@@ -27,7 +28,8 @@ struct ScreenToursTests {
             // The Stage A audit's six.
             RecentlyDeletedTour.definition, AllSuitcasesTour.definition(hasArchived: true),
             AllSuitcasesTour.definition(hasArchived: false), DeleteDataTour.definition,
-            AccessibilityTour.definition, TryOnTour.definition, EditPieceTour.definition,
+            AccessibilityTour.definition, TryOnTour.definition(simulated: true),
+            EditPieceTour.definition(usesSamples: true),
         ]
     }
 
@@ -60,11 +62,11 @@ struct ScreenToursTests {
             AllSuitcasesTour.definition(hasArchived: false).steps.map(\.anchor) == [
                 AllSuitcasesTour.Anchor.search, AllSuitcasesTour.Anchor.mainCloset,
             ])
-        #expect(EditPieceTour.definition.steps.last?.anchor == EditPieceTour.Anchor.save)
+        #expect(EditPieceTour.definition(usesSamples: true).steps.last?.anchor == EditPieceTour.Anchor.save)
         #expect(DeleteDataTour.definition.steps.last?.message.contains("can’t be undone") == true)
 
         let tours = center()
-        #expect(await tours.startIfNeeded(TryOnTour.definition))
+        #expect(await tours.startIfNeeded(TryOnTour.definition(simulated: true)))
         #expect(tours.isShowingInSheet)
         tours.skip()
         #expect(await tours.startIfNeeded(AccessibilityTour.definition))
@@ -88,7 +90,9 @@ struct ScreenToursTests {
             LookBuilderTour.definition.steps[0].message.hasPrefix("Build an outfit yourself, piece by piece."))
         #expect(FitTour.definition.steps[0].message.contains("saved until you change it"))
         #expect(FitTour.definition.steps.contains { $0.title == "Add a piece that fits you well" })
-        #expect(YourLooksTour.definition(hasVersions: true).steps[0].message.contains("Simple, Dressed up"))
+        #expect(
+            YourLooksTour.definition(hasVersions: true, simulatesTryOn: true).steps[0].message.contains(
+                "Simple, Dressed up"))
     }
 
     // MARK: App tours

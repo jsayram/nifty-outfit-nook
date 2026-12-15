@@ -852,6 +852,9 @@
     "A photo of your body, without your face and on a plain backdrop, and your clothing photos go to Black Forest Labs, who may keep them and use them to improve their models. On the way, our server holds them, encrypted, for up to 30 minutes while your picture is made, then deletes them." : {
       "comment" : "Try-on consent: the approved disclosure, word for word"
     },
+    "A picture of you" : {
+      "comment" : "Try it on tour, step 1 title, with real try-on pictures"
+    },
     "A piece no longer in your closet" : {
       "comment" : "See what was sent"
     },
@@ -863,6 +866,9 @@
     },
     "Add a photo of yourself in Profile, Your try-on photo. Nothing was sent." : {
       "comment" : "Try it on sheet (33a)"
+    },
+    "Add or change the photo here." : {
+      "comment" : "Edit a piece tour, step 1, with real photos"
     },
     "Add photos to the pieces in this look, then try again. Nothing was sent." : {
       "comment" : "Try it on sheet (33a)"
@@ -933,6 +939,9 @@
     "Choose a different photo" : {
       "comment" : "Try-on photo sheet button"
     },
+    "Choose a photo, or take one, to add your piece." : {
+      "comment" : "Add a piece tour, step 1, with real photos"
+    },
     "Choose another photo" : {
       "comment" : "Try-on photo setup button"
     },
@@ -944,6 +953,9 @@
     },
     "Cloud styling, try-on pictures and support use this account." : {
       "comment" : "Profile: under Signed in with Apple"
+    },
+    "Couldn’t undo that. Try again." : {
+      "comment" : "Toast when Undo fails; its button says Undo"
     },
     "Dark mode" : {
       "comment" : "Profile switch: the app's light or dark look"
@@ -968,6 +980,9 @@
     },
     "For the best pictures: stand where the camera sees you from head to toe, facing it, with your arms a little away from your body, in good light. A plain wall helps." : {
       "comment" : "Try-on photo sheet: what makes a good photo"
+    },
+    "For try-on pictures" : {
+      "comment" : "Under the Your try-on photo row"
     },
     "Free and paid" : {
       "comment" : "Help topic"
@@ -1032,6 +1047,9 @@
     "It swaps your room for a plain studio backdrop." : {
       "comment" : "Privacy walkthrough, beat 3 (33c)"
     },
+    "It’s made from your try-on photo, with you wearing the look. It shows the style, not the exact fit." : {
+      "comment" : "Try it on tour, step 1, with real try-on pictures"
+    },
     "It’s removed from your pictures after sending. You can undo that straight away." : {
       "comment" : "Report sheet: under Hide this picture"
     },
@@ -1070,6 +1088,9 @@
     },
     "Live hints aren’t available right now. Tap the button when you’re ready." : {
       "comment" : "Try-on camera: Vision can't look at the camera"
+    },
+    "Makes a picture of you wearing this look." : {
+      "comment" : "VoiceOver hint on Try it on, with real try-on pictures"
     },
     "Manage subscription" : {
       "comment" : "Styling access: button"
@@ -1136,6 +1157,12 @@
     },
     "Only this photo and your clothing photos are sent." : {
       "comment" : "Privacy walkthrough, beat 5 (33c)"
+    },
+    "Open Style Me" : {
+      "comment" : "Saved Looks, All with no looks: opens Style Me"
+    },
+    "Open the look and tap Try it on." : {
+      "comment" : "Pictures tab empty state: step 2, with real try-on pictures"
     },
     "Opens the App Store to confirm." : {
       "comment" : "Paywall: VoiceOver hint on the purchase button"
@@ -1491,6 +1518,12 @@
     "Try it on can’t make pictures right now. Your saved looks and pictures aren’t affected." : {
       "comment" : "Try it on sheet when this build has no picture service"
     },
+    "Try it on makes a picture of you wearing the look, only when you ask. It sends a photo of your body, without your face, and photos of the pieces. Your face never leaves your iPhone." : {
+      "comment" : "Help: Swap, save and try on, the quieter line, with real try-on pictures"
+    },
+    "Try it on makes a picture of you wearing this outfit. It shows the style, not the exact fit." : {
+      "comment" : "Your looks tour, Try it on, with real try-on pictures"
+    },
     "Try-on picture of %@: you wearing %@." : {
       "comment" : "Spoken for a real try-on picture (33a): the look's name, then its pieces"
     },
@@ -1734,7 +1767,7 @@
       "comment" : "App tours: a screen"
     },
     "A simulated picture" : {
-      "comment" : "Try it on tour, step 1 title"
+      "comment" : "Try it on tour, step 1 title, while pictures are simulated"
     },
     "A suitcase is a smaller set of your pieces, for a trip or a second home. Style Me can then pick from just what’s packed." : {
       "comment" : "Suitcases: empty message"
@@ -3471,7 +3504,7 @@
     "Everyday" : {
       "comment" : "Help section header"
     },
-    "Everything here is optional. It stays private, on this iPhone." : {
+    "Everything here is optional. It’s saved on this iPhone and sent to the stylist only if you allow it." : {
       "comment" : "Fit and measurements: under the title"
     },
     "Everything in the app, in one file, locked with a passphrase you choose. It doesn’t update itself: export again to keep it current." : {
@@ -3782,7 +3815,7 @@
       "comment" : "Style Me section detail"
     },
     "For try-on pictures later" : {
-      "comment" : "Under the Your try-on photo row"
+      "comment" : "Under the Your try-on photo row, while real try-on pictures aren't on"
     },
     "Fresh from the wash?" : {
       "comment" : "Laundry tour, Mark clean title"
@@ -5060,7 +5093,7 @@
       }
     },
     "Makes a simulated picture of this look." : {
-      "comment" : "VoiceOver hint on Try it on"
+      "comment" : "VoiceOver hint on Try it on, while pictures are simulated"
     },
     "Makes it the source for Style Me." : {
       "comment" : "Hint on a source in Suitcases"
@@ -5715,13 +5748,13 @@
         }
       }
     },
-    "Nothing is lost. The copy from before the update is safe on this iPhone." : {
+    "Nothing is lost. The copy from before the update is safe on this iPhone. Close the app and open it again to try once more. If it still doesn’t open, look for an app update." : {
       "comment" : "Recovery screen: the store's update failed",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nothing is lost. The copy from before the update is safe on this iPhone."
+            "value" : "Nothing is lost. The copy from before the update is safe on this iPhone. Close the app and open it again to try once more. If it still doesn’t open, look for an app update."
           }
         }
       }
@@ -6244,7 +6277,7 @@
     "Optional · from %@" : {
       "comment" : "Style Me: no starting piece yet; the source's name"
     },
-    "Optional · stays on this iPhone" : {
+    "Optional · saved on this iPhone" : {
       "comment" : "Under the Fit and measurements row"
     },
     "Optional, for this request only." : {
@@ -6456,7 +6489,7 @@
     "Pieces in the wash" : {
       "comment" : "Laundry: name of the list"
     },
-    "Pieces in the wash or away don’t show here. Add a piece in Closet to build a look." : {
+    "Pieces in the wash or away don’t show here. Add a piece to build a look." : {
       "comment" : "Make your own look: empty picker"
     },
     "Pieces stay in your closet too. A suitcase only lists them, nothing is copied." : {
@@ -6563,7 +6596,7 @@
     "Privacy policy" : {
       "comment" : "Privacy and terms: a row"
     },
-    "Private. Saved only on this iPhone, and nothing here is sent anywhere in this test build. Changing it never restyles a saved look." : {
+    "Saved on this iPhone. If you allow the stylist, your height, measurements and weight go to Anthropic when they help with a request. Changing them never restyles a saved look." : {
       "comment" : "Fit and measurements: the privacy line at the bottom"
     },
     "Profile" : {

@@ -8,19 +8,29 @@ enum TryOnTour {
         static let make = TourAnchorID("tryOn.make")
     }
 
-    static var definition: TourDefinition {
+    static func definition(simulated: Bool) -> TourDefinition {
         .gotIt(
             .tryOn, isInSheet: true,
             steps: [
                 TourStep(
                     Anchor.about,
-                    title: String(
-                        localized: "A simulated picture", bundle: .module, comment: "Try it on tour, step 1 title"),
+                    title: simulated
+                        ? String(
+                            localized: "A simulated picture", bundle: .module,
+                            comment: "Try it on tour, step 1 title, while pictures are simulated")
+                        : String(
+                            localized: "A picture of you", bundle: .module,
+                            comment: "Try it on tour, step 1 title, with real try-on pictures"),
                     // The last line is Your looks' tour's (RD-06, LR-12).
-                    message: String(
-                        localized:
-                            "The person in your try-on photo wearing the look, or your pieces on their own. It shows the style, not the exact fit.",
-                        bundle: .module, comment: "Try it on tour, step 1")),
+                    message: simulated
+                        ? String(
+                            localized:
+                                "The person in your try-on photo wearing the look, or your pieces on their own. It shows the style, not the exact fit.",
+                            bundle: .module, comment: "Try it on tour, step 1, while pictures are simulated")
+                        : String(
+                            localized:
+                                "It’s made from your try-on photo, with you wearing the look. It shows the style, not the exact fit.",
+                            bundle: .module, comment: "Try it on tour, step 1, with real try-on pictures")),
                 TourStep(
                     Anchor.make,
                     title: String(

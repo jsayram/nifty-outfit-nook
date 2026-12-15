@@ -26,9 +26,12 @@ nonisolated enum HelpContent {
     static var topics: [HelpTopic] { topics(keepsChanges: false) }
 
     /// The topics, with "Your data" saying whether her changes are kept when the app closes
-    /// (`NookServices.keepsChanges`, Phase 21a), and "Free and paid" whether she has styling
-    /// access (30a).
-    static func topics(keepsChanges: Bool, hasStylingAccess: Bool = false) -> [HelpTopic] {
+    /// (`NookServices.keepsChanges`, Phase 21a), "Free and paid" whether she has styling access
+    /// (30a), and "Swap, save and try on a look" whether try-on pictures are simulated
+    /// (`NookServices.simulatesTryOn`).
+    static func topics(keepsChanges: Bool, hasStylingAccess: Bool = false, simulatesTryOn: Bool = true)
+        -> [HelpTopic]
+    {
         [
             HelpTopic(
                 id: "outfits", section: .everyday,
@@ -50,10 +53,17 @@ nonisolated enum HelpContent {
                     localized:
                         "Swap changes one piece and keeps the rest. Save look keeps it in Saved Looks, where you can wear it again.",
                     bundle: .module, comment: "Help: Swap, save and try on"),
-                note: String(
-                    localized:
-                        "Try it on makes a simulated picture of the look, only when you ask: the person in your try-on photo wearing it, or your pieces on their own. Nothing leaves your iPhone.",
-                    bundle: .module, comment: "Help: Swap, save and try on, the quieter line")),
+                note: simulatesTryOn
+                    ? String(
+                        localized:
+                            "Try it on makes a simulated picture of the look, only when you ask: the person in your try-on photo wearing it, or your pieces on their own. Nothing leaves your iPhone.",
+                        bundle: .module,
+                        comment: "Help: Swap, save and try on, the quieter line, while try-on pictures are simulated")
+                    : String(
+                        localized:
+                            "Try it on makes a picture of you wearing the look, only when you ask. It sends a photo of your body, without your face, and photos of the pieces. Your face never leaves your iPhone.",
+                        bundle: .module,
+                        comment: "Help: Swap, save and try on, the quieter line, with real try-on pictures")),
             HelpTopic(
                 id: "addPiece", section: .everyday,
                 title: String(localized: "Add a piece", bundle: .module, comment: "Help topic"),

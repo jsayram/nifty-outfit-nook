@@ -8,8 +8,9 @@ nonisolated enum FitText {
 
     static var lede: String {
         String(
-            localized: "Everything here is optional. It stays private, on this iPhone.", bundle: .module,
-            comment: "Fit and measurements: under the title")
+            localized:
+                "Everything here is optional. It’s saved on this iPhone and sent to the stylist only if you allow it.",
+            bundle: .module, comment: "Fit and measurements: under the title")
     }
 
     // MARK: Usual fit (LR-18)
@@ -214,7 +215,7 @@ nonisolated enum FitText {
     static var privacy: String {
         String(
             localized:
-                "Private. Saved only on this iPhone, and nothing here is sent anywhere in this test build. Changing it never restyles a saved look.",
+                "Saved on this iPhone. If you allow the stylist, your height, measurements and weight go to Anthropic when they help with a request. Changing them never restyles a saved look.",
             bundle: .module, comment: "Fit and measurements: the privacy line at the bottom")
     }
 
