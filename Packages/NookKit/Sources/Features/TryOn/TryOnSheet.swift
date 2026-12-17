@@ -76,7 +76,7 @@ struct TryOnSheetContent: View {
             }
         }
         // The sheet's quick tour (Stage A audit), before anything is made. The sheet draws it.
-        .screenTour(TryOnTour.definition, isReady: model.step == .ready)
+        .screenTour(TryOnTour.definition(simulated: !model.isReal), isReady: model.step == .ready)
     }
 
     @ViewBuilder

@@ -13,7 +13,7 @@ nonisolated extension StyleMeSheet {
         case .occasion: String(localized: "Occasion", bundle: .module, comment: "Style Me sheet title")
         case .startingPiece: String(localized: "Starting piece", bundle: .module, comment: "Style Me sheet title")
         case .comfort: String(localized: "Today’s comfort", bundle: .module, comment: "Style Me sheet title")
-        case .color: String(localized: "Colour", bundle: .module, comment: "Style Me sheet title")
+        case .color: String(localized: "Color", bundle: .module, comment: "Style Me sheet title")
         case .preferences: String(localized: "Preferences", bundle: .module, comment: "Style Me sheet title (LR-03)")
         }
     }
@@ -410,7 +410,7 @@ struct ColorChoices: View {
         let wish = model.draft.color
         VStack(alignment: .leading, spacing: NookSpacing.large) {
             NookChipBar(
-                String(localized: "Colour", bundle: .module, comment: "Name of the colour swatches row"), layout: .wrap
+                String(localized: "Color", bundle: .module, comment: "Name of the colour swatches row"), layout: .wrap
             ) {
                 NookChip(
                     String(localized: "Any", bundle: .module, comment: "Style Me Colour: no colour wish"),

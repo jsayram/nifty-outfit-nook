@@ -253,11 +253,17 @@ final class SavedLooksModel {
         refresh()
     }
 
-    /// Undo for Delete look: the exact look back in Saved Looks, then the looks read again.
-    func undoLastRemoval(using services: NookServices, now: Date = .now) async {
+    /// Undo for Delete look: the exact look back in Saved Looks, then the looks read again. When
+    /// it can't be put back, its Undo stays on the line over the looks.
+    func undoLastRemoval(using services: NookServices, now: Date = .now) async throws(StoreError) {
         guard let removal = lastRemoval else { return }
         lastRemoval = nil
-        try? await removal.undo(in: services.looks)
+        do {
+            try await removal.undo(in: services.looks)
+        } catch {
+            if lastRemoval == nil { lastRemoval = removal }
+            throw error
+        }
         await load(from: services, now: now)
     }
 
@@ -275,11 +281,21 @@ final class SavedLooksModel {
         if !photos.isEmpty { await services.imageFiles.release(photos, deletedForGood: false) }
     }
 
-    /// Undo for Delete picture: the same picture back, linked to its look as before.
-    func undoLastPictureRemoval(using services: NookServices, now: Date = .now) async {
+    /// Undo for Delete picture: the same picture back, linked to its look as before. When it can't
+    /// be put back, its Undo stays and so does its file, unless she has deleted another by then.
+    func undoLastPictureRemoval(using services: NookServices, now: Date = .now) async throws(StoreError) {
         guard let removal = lastPictureRemoval else { return }
         lastPictureRemoval = nil
-        try? await removal.undo(in: services.pictures)
+        do {
+            try await removal.undo(in: services.pictures)
+        } catch {
+            if lastPictureRemoval == nil {
+                lastPictureRemoval = removal
+            } else {
+                await Self.release(removal, using: services)
+            }
+            throw error
+        }
         await load(from: services, now: now)
     }
 

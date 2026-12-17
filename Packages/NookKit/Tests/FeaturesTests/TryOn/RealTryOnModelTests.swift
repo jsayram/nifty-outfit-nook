@@ -100,6 +100,24 @@ struct RealTryOnModelTests {
         #expect(again.step == .alreadyMade(try #require(done.picture)))
     }
 
+    /// 5.6: the picture fails after she left the sheet, so only the banner can say so.
+    @Test func aPictureThatFailsAfterSheLeavesSetsTheBanner() async throws {
+        let pipeline = StubPipeline(waits: true, failDressing: .didNotFinish(retryAfterSeconds: nil))
+        let services = services(pipeline, consent: TryOnConsent(agreedAt: TestTime.now))
+        let model = try await model(services)
+        await model.start(with: services)
+        model.make()
+        await pipeline.waitForSend()
+        model.leave()
+        let job = try #require(services.aiJobs.jobs.first)
+        #expect(job.state == .running && services.aiJobs.announcement == nil)
+        pipeline.open()
+        let failed = try #require(await services.aiJobs.finished(job.id))
+        #expect(failed.state == .failed)
+        #expect(services.aiJobs.announcement == job.id)
+        #expect(AIJobText.title(failed.kind, done: false) == "Your try-on picture didn’t finish")
+    }
+
     // MARK: 33c: the loading screen follows the real steps
 
     @Test func thePhoneReportsEachStepAndTheScreenShowsTheOneItIsOn() async throws {
@@ -275,7 +293,6 @@ final class StubPipeline: TryOnPipeline, Sendable {
             return state.sendWaiters
         }
         for waiter in waiters { waiter.resume() }
-        if let failDressing { throw failDressing }
         if waits {
             await withCheckedContinuation { continuation in
                 let now = state.withLock { state -> Bool in
@@ -286,6 +303,7 @@ final class StubPipeline: TryOnPipeline, Sendable {
                 if now { continuation.resume() }
             }
         }
+        if let failDressing { throw failDressing }
         return Data([1])
     }
 

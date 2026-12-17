@@ -14,7 +14,7 @@ enum YourLooksTour {
         static let swap = TourAnchorID("results.swap")
     }
 
-    static func definition(hasVersions: Bool) -> TourDefinition {
+    static func definition(hasVersions: Bool, simulatesTryOn: Bool) -> TourDefinition {
         let versions = TourStep(
             Anchor.versions,
             title: String(localized: "Three versions", bundle: .module, comment: "Your looks tour, step 1 title"),
@@ -26,7 +26,7 @@ enum YourLooksTour {
             TourStep(
                 Anchor.save,
                 title: String(
-                    localized: "Keep a favourite", bundle: .module, comment: "Your looks tour, Save look title"),
+                    localized: "Keep a favorite", bundle: .module, comment: "Your looks tour, Save look title"),
                 message: String(
                     localized: "Tap Save look to find this outfit in Saved Looks later.", bundle: .module,
                     comment: "Your looks tour, Save look")),
@@ -34,10 +34,15 @@ enum YourLooksTour {
                 Anchor.tryOn,
                 title: String(
                     localized: "Picture the outfit", bundle: .module, comment: "Your looks tour, Try it on title"),
-                message: String(
-                    localized:
-                        "Try it on makes a simulated picture of this outfit. It shows the style, not the exact fit.",
-                    bundle: .module, comment: "Your looks tour, Try it on")),
+                message: simulatesTryOn
+                    ? String(
+                        localized:
+                            "Try it on makes a simulated picture of this outfit. It shows the style, not the exact fit.",
+                        bundle: .module, comment: "Your looks tour, Try it on, while pictures are simulated")
+                    : String(
+                        localized:
+                            "Try it on makes a picture of you wearing this outfit. It shows the style, not the exact fit.",
+                        bundle: .module, comment: "Your looks tour, Try it on, with real try-on pictures")),
             TourStep(
                 Anchor.swap,
                 title: String(

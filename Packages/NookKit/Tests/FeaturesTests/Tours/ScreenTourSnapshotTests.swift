@@ -61,7 +61,8 @@ struct ScreenTourSnapshotTests {
 
     @Test func addPiecePhotos() async {
         let model = await loadedEditor(services: editorServices())
-        assertTourSnapshot(GarmentEditorPage(model: model), AddPieceTour.definition, step: 0, named: "add-piece-1")
+        assertTourSnapshot(
+            GarmentEditorPage(model: model), AddPieceTour.definition(usesSamples: true), step: 0, named: "add-piece-1")
     }
 
     /// Stage A audit: editing a piece she has. Save is in the bar, which the still image
@@ -69,7 +70,7 @@ struct ScreenTourSnapshotTests {
     @Test func editPieceDetails() async {
         let model = await loadedEditor(.garment("g-navy-trousers"), firstStep: .details, services: editorServices())
         assertTourSnapshot(
-            GarmentEditorPage(model: model, now: TestTime.now), EditPieceTour.definition, step: 1,
+            GarmentEditorPage(model: model, now: TestTime.now), EditPieceTour.definition(usesSamples: true), step: 1,
             named: "edit-piece-2")
     }
 
@@ -91,13 +92,15 @@ struct ScreenTourSnapshotTests {
 
     @Test func yourLooksVersions() async {
         assertTourSnapshot(
-            YourLooksPage(model: await styledLooks()), YourLooksTour.definition(hasVersions: true), step: 0,
+            YourLooksPage(model: await styledLooks()),
+            YourLooksTour.definition(hasVersions: true, simulatesTryOn: true), step: 0,
             named: "your-looks-1")
     }
 
     @Test func yourLooksVersionsDark() async {
         assertTourSnapshot(
-            YourLooksPage(model: await styledLooks()), YourLooksTour.definition(hasVersions: true), step: 0,
+            YourLooksPage(model: await styledLooks()),
+            YourLooksTour.definition(hasVersions: true, simulatesTryOn: true), step: 0,
             colorScheme: .dark, named: "your-looks-1-dark")
     }
 
@@ -233,7 +236,7 @@ struct ScreenTourSnapshotTests {
         let sheet = NookSheetContainer(title: TryOnText.tryOn, subtitle: SharedText.simulated) {
             TryOnSheetContent(model: model, seePicture: { _ in })
         }
-        assertTourSnapshot(sheet, TryOnTour.definition, step: 1, barsHeight: 0, named: "try-on-2")
+        assertTourSnapshot(sheet, TryOnTour.definition(simulated: true), step: 1, barsHeight: 0, named: "try-on-2")
     }
 
     // MARK: App tours
@@ -267,7 +270,8 @@ struct ScreenTourSnapshotTests {
     /// Your looks beside its buttons on the 11-inch iPad held sideways.
     @Test(.ipadSnapshots) func yourLooksOnIPad() async {
         assertTourSnapshot(
-            YourLooksPage(model: await styledLooks()), YourLooksTour.definition(hasVersions: true), step: 2,
+            YourLooksPage(model: await styledLooks()),
+            YourLooksTour.definition(hasVersions: true, simulatesTryOn: true), step: 2,
             size: SnapshotWindow.landscape.size, safeArea: EdgeInsets(top: 24, leading: 0, bottom: 20, trailing: 0),
             barsHeight: 86, sizeClass: .regular, named: "your-looks-3-ipad")
     }

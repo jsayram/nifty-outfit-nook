@@ -61,7 +61,7 @@ struct ClosetDestinationScreen: View {
         case .styleMeFrom(let source):
             StyleMeScreen(source: source, routes: actions.styleMeRoutes)
         case .makeYourOwnLook(let id, _):
-            LookBuilderScreen(startingPieceID: id)
+            LookBuilderScreen(startingPieceID: id, addPiece: { actions.open(.addPiece(.photo)) })
         case .profile:
             ProfileScreen()
         }

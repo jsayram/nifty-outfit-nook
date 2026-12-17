@@ -111,6 +111,8 @@ struct AnalyticsPrivacy {
     var isOn: Bool
     /// What the last action said, if anything.
     var note: String?
+    /// The last action failed, so its note shows as an error.
+    var didFail = false
     var set: @MainActor @Sendable (Bool) -> Void
     var resetID: @MainActor @Sendable () -> Void = {}
     var deleteData: @MainActor @Sendable () -> Void = {}
@@ -137,8 +139,15 @@ struct AnalyticsPrivacyGroup: View {
                 .accessibilityIdentifier("privacy.analytics.delete")
             }
             if let note = analytics.note {
-                SettingsNote(note)
-                    .accessibilityIdentifier("privacy.analytics.note")
+                if analytics.didFail {
+                    FieldProblemNote(message: note)
+                        .padding(.horizontal, NookSpacing.medium)
+                        .padding(.vertical, NookSpacing.xSmall)
+                        .accessibilityIdentifier("privacy.analytics.note")
+                } else {
+                    SettingsNote(note)
+                        .accessibilityIdentifier("privacy.analytics.note")
+                }
             }
         }
     }

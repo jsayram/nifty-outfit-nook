@@ -28,26 +28,17 @@ struct TryOnPhotoSheet: View {
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.closetIsStillImage) private var isStillImage
-    @State private var step: Step
+    @State private var progress: TryOnPhotoProgress
     @State private var isSaving = false
-    @State private var didFail = false
     @AccessibilityFocusState private var focusedStep: Step?
     @State private var picking: PhotoPickingModel
     /// 33b: the photo she took or picked, checked, and not yet her try-on photo.
     @State private var candidate: TryOnPhotoCandidate?
     @Environment(\.tryOnCameraMaker) private var cameraMaker
 
-    enum Step: Hashable {
-        case main
-        /// 33b: the phone is checking the photo she took or picked.
-        case checking
-        /// 33b: what the check found, with Use this photo or another try.
-        case review
-        /// "Choose example photo": what she'd pick, as an example.
-        case example
-        /// "Remove photo?"
-        case remove
-    }
+    typealias Step = TryOnPhotoProgress.Step
+
+    private var step: Step { progress.step }
 
     init(
         hasPhoto: Bool, step: Step = .main, ownPhoto: OwnTryOnPhoto? = nil, candidate: TryOnPhotoCandidate? = nil,
@@ -57,7 +48,7 @@ struct TryOnPhotoSheet: View {
         self.ownPhoto = ownPhoto
         self.useExample = useExample
         self.remove = remove
-        _step = State(initialValue: step)
+        _progress = State(initialValue: TryOnPhotoProgress(step: step))
         _candidate = State(initialValue: candidate)
         #if DEBUG
             // `-fake-camera` (debug builds): the simulator has no camera, so the app's own camera
@@ -70,6 +61,11 @@ struct TryOnPhotoSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: NookSpacing.large) {
+            // Over the step's words, so she sees it without scrolling down a long sheet.
+            if progress.didFail {
+                FieldProblemNote(message: ProfileText.failed)
+                    .accessibilityIdentifier("tryOnPhoto.failed")
+            }
             switch step {
             case .main: main
             case .checking: checking
@@ -77,13 +73,10 @@ struct TryOnPhotoSheet: View {
             case .example: example
             case .remove: removal
             }
-            if didFail {
-                FieldProblemNote(message: ProfileText.failed)
-            }
         }
-        .onChange(of: step) { _, new in
-            didFail = false
-            focusedStep = new
+        .onChange(of: step) { _, new in focusedStep = new }
+        .onChange(of: progress.failures) {
+            AccessibilityNotification.Announcement(ProfileText.failed).post()
         }
         .photoPicking(picking, explainer: .tryOn, camera: cameraContent) { picked in
             receive(picked)
@@ -170,7 +163,7 @@ struct TryOnPhotoSheet: View {
                             ),
                         systemImage: "photo", fillsWidth: true
                     ) {
-                        step = .example
+                        progress.go(to: .example)
                     }
                     .accessibilityIdentifier("tryOnPhoto.choose")
                 }
@@ -179,7 +172,7 @@ struct TryOnPhotoSheet: View {
                         String(localized: "Remove photo", bundle: .module, comment: "Try-on photo sheet button"),
                         systemImage: "trash", kind: .soft, fillsWidth: true
                     ) {
-                        step = .remove
+                        progress.go(to: .remove)
                     }
                     .accessibilityIdentifier("tryOnPhoto.remove")
                 }
@@ -225,7 +218,7 @@ struct TryOnPhotoSheet: View {
                 }
                 .accessibilityIdentifier("tryOnPhoto.useExample")
                 NookButton(ProfileText.cancel, kind: .soft, fillsWidth: true) {
-                    step = .main
+                    progress.go(to: .main)
                 }
             }
         }
@@ -250,7 +243,7 @@ struct TryOnPhotoSheet: View {
                     String(localized: "Keep photo", bundle: .module, comment: "Try-on photo sheet button"),
                     kind: .soft, fillsWidth: true
                 ) {
-                    step = .main
+                    progress.go(to: .main)
                 }
             }
         }
@@ -451,15 +444,14 @@ struct TryOnPhotoSheet: View {
     /// shown to her. Nothing is her try-on photo until she says so.
     private func receive(_ picked: PickedPhoto) {
         guard let ownPhoto else { return }
-        step = .checking
+        progress.go(to: .checking)
         Task {
             guard let found = await ownPhoto.prepare(picked) else {
-                step = .main
-                didFail = true
+                progress.fail(backTo: .main)
                 return
             }
             candidate = found
-            step = .review
+            progress.go(to: .review)
         }
     }
 
@@ -470,8 +462,7 @@ struct TryOnPhotoSheet: View {
             let saved = await ownPhoto.save(candidate)
             isSaving = false
             self.candidate = nil
-            step = .main
-            didFail = !saved
+            if saved { progress.go(to: .main) } else { progress.fail(backTo: .main) }
         }
     }
 
@@ -489,7 +480,7 @@ struct TryOnPhotoSheet: View {
     private func letGo(then source: PhotoSource?) {
         guard let ownPhoto, let current = candidate else { return }
         candidate = nil
-        step = .main
+        progress.go(to: .main)
         Task {
             await ownPhoto.discard(current)
             if let source { picking.start(source) }
@@ -501,12 +492,45 @@ struct TryOnPhotoSheet: View {
             isSaving = true
             let saved = await change()
             isSaving = false
-            if saved {
-                step = .main
-            } else {
-                didFail = true
-            }
+            if saved { progress.go(to: .main) } else { progress.fail(backTo: step) }
         }
+    }
+}
+
+/// Where the try-on photo sheet is, and whether the last thing she asked for failed. Moving to a
+/// step clears an old failure; a failure that moves the sheet keeps its message.
+nonisolated struct TryOnPhotoProgress: Hashable {
+    enum Step: Hashable {
+        case main
+        /// 33b: the phone is checking the photo she took or picked.
+        case checking
+        /// 33b: what the check found, with Use this photo or another try.
+        case review
+        /// "Choose example photo": what she'd pick, as an example.
+        case example
+        /// "Remove photo?"
+        case remove
+    }
+
+    private(set) var step: Step = .main
+    private(set) var didFail = false
+    /// Goes up with each failure, so each one is announced.
+    private(set) var failures = 0
+
+    init(step: Step = .main) {
+        self.step = step
+    }
+
+    mutating func go(to step: Step) {
+        self.step = step
+        didFail = false
+    }
+
+    /// The photo couldn't be read or the change wasn't saved: the sheet shows `step` and says so.
+    mutating func fail(backTo step: Step) {
+        self.step = step
+        didFail = true
+        failures += 1
     }
 }
 

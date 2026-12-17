@@ -296,7 +296,7 @@ nonisolated enum FeedbackText {
                 bundle: .module, comment: "Send feedback: the server didn't answer in time")
         case .signedOut:
             String(
-                localized: "You’re not signed in any more. Your note is saved here.", bundle: .module,
+                localized: "You’re not signed in anymore. Your note is saved here.", bundle: .module,
                 comment: "Send feedback: the session ended")
         case .rateLimited(let seconds):
             String(

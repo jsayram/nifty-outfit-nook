@@ -64,7 +64,28 @@ struct DeleteDataPage: View {
     /// 30a: Apple's Manage subscription sheet.
     var manageSubscription: () -> Void = {}
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    /// Where the page scrolls to when a deletion didn't simply finish.
+    private static let result = "deleteData.result"
+
     var body: some View {
+        ScrollViewReader { proxy in
+            page
+                // She tapped Delete at the foot of the page, and the result is at the top.
+                .onChange(of: model.phase) { _, phase in
+                    guard let text = phase.result else { return }
+                    Task {
+                        withAnimation(reduceMotion ? nil : .smooth(duration: 0.35)) {
+                            proxy.scrollTo(Self.result, anchor: .center)
+                        }
+                        CloudProblemText.announce(text)
+                    }
+                }
+        }
+    }
+
+    private var page: some View {
         SettingsPage(
             header: SettingsHeader(
                 title: DeleteDataText.screenTitle(model.scope), lede: DeleteDataText.lede(model.scope))
@@ -75,12 +96,15 @@ struct DeleteDataPage: View {
                     DeleteDataText.incomplete(report), systemImage: "exclamationmark.triangle", tone: .warning
                 )
                 .accessibilityIdentifier("deleteData.incomplete")
+                .id(Self.result)
             case .notStarted(let reason):
                 NookBanner(DeleteDataText.notStarted(reason), systemImage: "exclamationmark.triangle", tone: .warning)
                     .accessibilityIdentifier("deleteData.notStarted")
+                    .id(Self.result)
             case .finished(let report):
                 NookBanner(DeleteDataText.finished(report), systemImage: "checkmark.circle", tone: .warning)
                     .accessibilityIdentifier("deleteData.finished")
+                    .id(Self.result)
             case .ready, .deleting:
                 EmptyView()
             }
@@ -150,6 +174,16 @@ struct DeleteDataPage: View {
 }
 
 extension DeleteDataModel.Phase {
+    /// What the message at the top says about a deletion that didn't simply finish.
+    fileprivate var result: String? {
+        switch self {
+        case .ready, .deleting: nil
+        case .incomplete(let report): DeleteDataText.incomplete(report)
+        case .notStarted(let reason): DeleteDataText.notStarted(reason)
+        case .finished(let report): DeleteDataText.finished(report)
+        }
+    }
+
     fileprivate var isIncomplete: Bool {
         if case .incomplete = self { return true }
         return false
@@ -324,7 +358,7 @@ nonisolated enum DeleteDataText {
     }
 
     static var afterHeader: String {
-        String(localized: "Afterwards", bundle: .module, comment: "Delete my data: section header")
+        String(localized: "Afterward", bundle: .module, comment: "Delete my data: section header")
     }
 
     static var after: String {

@@ -26,6 +26,8 @@ struct SuitcaseDetailScreen: View {
     @State private var showsEditor = false
     @State private var toast: NookToastMessage?
     @State private var askedToPack = false
+    /// Add a piece on the packing sheet: the sheet closes first, then the screen opens.
+    @State private var addsPieceNext = false
 
     init(
         suitcaseID: Suitcase.ID, name: String, startsPacking: Bool = false,
@@ -78,9 +80,12 @@ struct SuitcaseDetailScreen: View {
                     comment: "Packing sheet title, with the suitcase's name")
             },
             detents: [.large],
-            onDismiss: reload
+            onDismiss: packingClosed
         ) { list in
-            PackingSheet(model: model, list: list, toggle: togglePacked)
+            PackingSheet(model: model, list: list, toggle: togglePacked) {
+                addsPieceNext = true
+                packingList = nil
+            }
         }
         .nookSheet(
             isPresented: $showsEditor,
@@ -173,6 +178,12 @@ struct SuitcaseDetailScreen: View {
         Task { await model.load(from: services) }
     }
 
+    private func packingClosed() {
+        guard addsPieceNext else { return reload() }
+        addsPieceNext = false
+        open(.addPiece(.photo))
+    }
+
     private func openPacking() {
         packingList = model.packingList()
     }
@@ -200,7 +211,7 @@ struct SuitcaseDetailScreen: View {
                         comment: "Toast after taking a piece out of a suitcase"),
                     systemImage: "checkmark", actionTitle: SuitcasesText.undo
                 ) {
-                    Task { try? await model.putBack(item.id, in: services) }
+                    $toast.undoing { try await model.putBack(item.id, in: services) }
                 }
             } catch {
                 toast = NookToastMessage(SuitcasesText.failed, systemImage: "exclamationmark.circle")
@@ -216,7 +227,7 @@ struct SuitcaseDetailScreen: View {
                 toast = NookToastMessage(
                     SuitcasesText.nowUsing(name), systemImage: "checkmark", actionTitle: SuitcasesText.undo
                 ) {
-                    Task { _ = try? await model.setSource(previous, in: services) }
+                    $toast.undoing { try await model.setSource(previous, in: services) }
                 }
             } catch {
                 toast = NookToastMessage(SuitcasesText.failed, systemImage: "exclamationmark.circle")
@@ -229,8 +240,9 @@ struct SuitcaseDetailScreen: View {
             do {
                 guard let change = try await model.setArchived(archived, in: services) else { return }
                 toast = NookToastMessage(change.message, systemImage: "checkmark", actionTitle: SuitcasesText.undo) {
-                    Task {
-                        try? await change.undo(in: services)
+                    $toast.undoing {
+                        try await change.undo(in: services)
+                    } finally: {
                         await model.load(from: services)
                     }
                 }

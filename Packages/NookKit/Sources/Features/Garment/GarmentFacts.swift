@@ -29,7 +29,7 @@ struct GarmentFacts: View {
             if text.colors != nil || text.colorNote != nil {
                 GarmentFactRow(
                     systemImage: "paintpalette",
-                    label: String(localized: "Colour", bundle: .module, comment: "Garment fact label"),
+                    label: String(localized: "Color", bundle: .module, comment: "Garment fact label"),
                     value: text.colors ?? text.colorNote ?? "",
                     detail: text.colors == nil ? nil : text.colorNote,
                     swatches: garment.colors.map(swatch), identifier: "colour")

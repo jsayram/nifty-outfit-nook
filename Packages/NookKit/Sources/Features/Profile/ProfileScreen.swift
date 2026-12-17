@@ -142,6 +142,7 @@ struct ProfileScreen: View {
             model: model,
             showsBackups: services.backups != nil,
             showsICloud: services.iCloud != nil,
+            hasRealTryOn: services.tryOnPipeline != nil,
             actions: ProfileActions(
                 retry: { Task { await model.load(from: services, locale: locale) } },
                 editName: { sheet = .name },

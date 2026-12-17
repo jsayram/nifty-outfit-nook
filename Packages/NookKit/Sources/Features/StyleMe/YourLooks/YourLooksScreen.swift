@@ -123,7 +123,8 @@ struct YourLooksScreen: View {
         // problem banner, sheet or toast over them. The consent, Styling access and report sheets
         // count too: a tour starting under one would be hidden by it (N2).
         .screenTour(
-            YourLooksTour.definition(hasVersions: model.versions.count > 1),
+            YourLooksTour.definition(
+                hasVersions: model.versions.count > 1, simulatesTryOn: services.simulatesTryOn),
             isReady: model.status == .showing && model.result != nil && model.tab == .today && model.problem == nil
                 && stub == nil && tryingOn == nil && swapping == nil && toast == nil && !showsConsent
                 && !showsStylingAccess && reporting == nil
@@ -239,13 +240,7 @@ struct YourLooksScreen: View {
     }
 
     private func undo(_ change: YourLooksModel.SaveChange, name: String) {
-        Task {
-            do {
-                try await model.undo(change, name: name)
-            } catch {
-                toast = NookToastMessage(YourLooksText.saveFailed, systemImage: "exclamationmark.circle")
-            }
-        }
+        $toast.undoing { try await model.undo(change, name: name) }
     }
 
     /// Says when the looks are ready, or what happened, for VoiceOver.

@@ -287,13 +287,18 @@ nonisolated enum BackupsText {
 
     // MARK: Problems
 
-    static func failed(_ error: BackupError) -> String {
+    /// - Parameter flow: Check never restores, so it doesn't say that nothing was.
+    static func failed(_ error: BackupError, in flow: BackupsModel.Flow) -> String {
         switch error {
         case .wrongPassphrase: wrongPassphrase
         case .notABackup:
             String(
                 localized: "That file isn’t a Nifty Outfit Nook copy.", bundle: .module,
                 comment: "Backups: the picked file isn't a backup")
+        case .damaged where flow == .check:
+            String(
+                localized: "This copy is damaged or incomplete.", bundle: .module,
+                comment: "Backups: Check a copy found the copy damaged")
         case .damaged:
             String(
                 localized: "This copy is damaged or incomplete, so nothing was restored.", bundle: .module,
@@ -310,7 +315,7 @@ nonisolated enum BackupsText {
         case .passphrase(let issue): Self.problem(issue)
         case .nothingToRestore:
             String(
-                localized: "That copy isn’t open any more. Pick it again.", bundle: .module,
+                localized: "That copy isn’t open anymore. Pick it again.", bundle: .module,
                 comment: "Backups: the checked copy was cleared")
         case .failed:
             String(

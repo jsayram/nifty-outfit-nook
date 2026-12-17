@@ -62,7 +62,7 @@ nonisolated public enum QuickIdeasText {
                 comment: "Quick ideas why line: neutrals and one colour")
         case .mixed:
             String(
-                localized: "a mix of your colours", bundle: .module, comment: "Quick ideas why line: several colours")
+                localized: "a mix of your colors", bundle: .module, comment: "Quick ideas why line: several colours")
         }
     }
 

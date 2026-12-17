@@ -60,6 +60,13 @@ final class AuditExclusions {
     private lazy var screenshot = XCUIScreen.main.screenshot().image
     private lazy var window = app.windows.firstMatch.frame
     private lazy var tabBar: CGRect? = app.tabBars.firstMatch.exists ? app.tabBars.firstMatch.frame : nil
+    /// N5: the main button Style Me and Swap keep in view over the page, and the words on it.
+    private lazy var pinned: (frame: CGRect, words: Set<String>)? = {
+        let bar = app.descendants(matching: .any)["pinned.button"].firstMatch
+        guard bar.exists else { return nil }
+        let words = bar.descendants(matching: .any).allElementsBoundByIndex.map(\.label)
+        return (bar.frame, Set(words))
+    }()
     private lazy var tourCard: CGRect? = {
         let card = app.descendants(matching: .any)["tour.card"]
         return card.exists ? card.frame : nil
@@ -80,7 +87,9 @@ final class AuditExclusions {
             }
         }
         return words.compactMap { word in
-            guard contrastReason(for: word.frame, isEnabled: { word.isEnabled }) == nil else { return nil }
+            guard contrastReason(for: word.frame, label: word.label, isEnabled: { word.isEnabled }) == nil else {
+                return nil
+            }
             let ratio = PixelContrast.ratio(in: word.frame, of: screenshot, window: window)
             let measured = ratio.map { String(format: "%.2f:1", $0) } ?? "not measured"
             return "\"\(word.label)\" at \(word.frame) (\(measured))"
@@ -107,15 +116,20 @@ final class AuditExclusions {
             // all of them pass the same rules.
             return lowWords.isEmpty ? "no element; every word on screen passes" : nil
         }
-        return contrastReason(for: element.frame, isEnabled: { element.isEnabled })
+        return contrastReason(for: element.frame, label: element.label, isEnabled: { element.isEnabled })
     }
 
     /// The contrast rules for one element's frame.
-    private func contrastReason(for frame: CGRect, isEnabled: () -> Bool) -> String? {
+    private func contrastReason(for frame: CGRect, label: String, isEnabled: () -> Bool) -> String? {
         // Content that has scrolled under the floating tab bar, or into the fade above it, is
         // faded on purpose, and is read in place once she scrolls it up.
         if let tabBar, frame.maxY > tabBar.minY - Self.scrollEdgeFade {
             return "under the floating tab bar or its scroll edge fade"
+        }
+        // The same for the page's words behind the pinned main button. The button's own words are
+        // still measured.
+        if let pinned, pinned.frame.intersects(frame), !pinned.words.contains(label) {
+            return "under the pinned main button"
         }
         // A quick tour dims the screen under it on purpose, and hides it from VoiceOver.
         if let tourCard, !tourCard.intersects(frame) {

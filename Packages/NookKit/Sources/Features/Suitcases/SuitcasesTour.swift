@@ -17,7 +17,7 @@ enum SuitcasesTour {
                     title: String(
                         localized: "Pack a little collection", bundle: .module, comment: "Suitcases tour, step 1 title"),
                     message: String(
-                        localized: "Make a suitcase for a trip, a place or a few favourite pieces.", bundle: .module,
+                        localized: "Make a suitcase for a trip, a place or a few favorite pieces.", bundle: .module,
                         comment: "Suitcases tour, step 1")),
                 TourStep(
                     Anchor.sources,

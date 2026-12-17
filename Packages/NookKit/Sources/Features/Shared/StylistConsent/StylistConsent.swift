@@ -22,7 +22,7 @@ nonisolated enum StylistConsentText {
     static var whatsSent: String {
         String(
             localized:
-                "What’s sent, when you tap Style me, swap a piece or ask the stylist: short descriptions of the pieces involved (kind, colour, fabric, the names you gave them), the occasion, the weather (like “cool and rainy”), any note you type, your recent looks so ideas don’t repeat, and your height, measurements and weight when they help with the request, like your inseam for trousers.",
+                "What’s sent, when you tap Style me, swap a piece or ask the stylist: short descriptions of the pieces involved (kind, color, fabric, the names you gave them), the occasion, the weather (like “cool and rainy”), any note you type, your recent looks so ideas don’t repeat, and your height, measurements and weight when they help with the request, like your inseam for trousers.",
             bundle: .module, comment: "Stylist consent: what is sent")
     }
 

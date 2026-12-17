@@ -237,7 +237,7 @@ struct LookDetailPage: View {
                     }
                 }
             }
-            if services.tryOnPipeline == nil && !services.cloudUnavailable {
+            if services.simulatesTryOn {
                 Text(SharedText.tryOnPicturesSimulated)
                     .nookTextStyle(.finePrint)
                     .foregroundStyle(.nook.textSecondary)
@@ -280,11 +280,7 @@ struct LookDetailPage: View {
 
     private var tryOn: some View {
         NookButton(LookDetailText.tryOn, systemImage: "camera", kind: .soft, fillsWidth: true, action: actions.tryOn)
-            .accessibilityHint(
-                Text(
-                    "Makes a simulated picture of this look.", bundle: .module,
-                    comment: "VoiceOver hint on Try it on")
-            )
+            .accessibilityHint(Text(SharedText.tryOnHint(simulated: services.simulatesTryOn)))
             .accessibilityIdentifier("lookDetail.tryOn")
     }
 

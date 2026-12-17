@@ -108,7 +108,7 @@ nonisolated enum AppTryOn {
             let now = Date.now
             let pieces: [(String, GarmentCategory, GarmentSubKind, ColorName, SyntheticGarmentPhotos.Scene)] = [
                 ("Striped sweater", .top, .sweater, .navy, .stripedSweater),
-                ("Grey trousers", .bottom, .trousers, .gray, .cutOffTrousers),
+                ("Gray trousers", .bottom, .trousers, .gray, .cutOffTrousers),
                 ("Satin skirt", .bottom, .skirt, .pink, .shinySkirt),
             ]
             var garments: [Garment] = []

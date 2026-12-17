@@ -118,7 +118,8 @@ enum StoreProblemText {
                 bundle: .module, comment: "Recovery screen: not enough free space")
         case .updateFailed:
             String(
-                localized: "Nothing is lost. The copy from before the update is safe on this iPhone.",
+                localized:
+                    "Nothing is lost. The copy from before the update is safe on this iPhone. Close the app and open it again to try once more. If it still doesn’t open, look for an app update.",
                 bundle: .module, comment: "Recovery screen: the store's update failed")
         case .couldNotOpen:
             String(

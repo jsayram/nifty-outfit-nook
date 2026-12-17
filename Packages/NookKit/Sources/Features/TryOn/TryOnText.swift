@@ -96,7 +96,7 @@ enum TryOnText {
     /// When the look left Saved Looks. The picture stays (PRD §7.5).
     static var lookNotSaved: String {
         String(
-            localized: "Its look isn’t in Saved Looks any more. The picture stays until you delete it.",
+            localized: "Its look isn’t in Saved Looks anymore. The picture stays until you delete it.",
             bundle: .module, comment: "Picture detail: its look was deleted")
     }
 
@@ -151,14 +151,18 @@ enum TryOnText {
     }
 
     /// How to make a picture, step by step.
-    static var emptySteps: [String] {
+    static func emptySteps(simulated: Bool) -> [String] {
         [
             String(
                 localized: "Save a look, from Style Me or with Make your own.", bundle: .module,
                 comment: "Pictures tab empty state: step 1"),
-            String(
-                localized: "Open the look and tap Try it on. Pictures in this test build are simulated.",
-                bundle: .module, comment: "Pictures tab empty state: step 2"),
+            simulated
+                ? String(
+                    localized: "Open the look and tap Try it on. Pictures in this test build are simulated.",
+                    bundle: .module, comment: "Pictures tab empty state: step 2, while pictures are simulated")
+                : String(
+                    localized: "Open the look and tap Try it on.", bundle: .module,
+                    comment: "Pictures tab empty state: step 2, with real try-on pictures"),
         ]
     }
 

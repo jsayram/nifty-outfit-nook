@@ -117,7 +117,7 @@ nonisolated enum SentText {
     static var photoLabel: String {
         String(
             localized:
-                "The photo that was sent: your body on a plain studio backdrop, with your head covered in flat grey.",
+                "The photo that was sent: your body on a plain studio backdrop, with your head covered in flat gray.",
             bundle: .module, comment: "VoiceOver: the faceless photo on See what was sent")
     }
 

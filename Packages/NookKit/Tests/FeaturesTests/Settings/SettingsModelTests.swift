@@ -330,6 +330,28 @@ struct DeleteAccountModelTests {
         #expect(model.phase == .ready)
     }
 
+    /// The list counts what Try again would still delete, not what was there before.
+    @Test func afterAPartlyFailedDeletionTheCountsAreWhatsLeft() async throws {
+        struct AllButTheCloset: DataDeletionService {
+            let looks: any LookStore
+            let scopes: [DeletionScope] = [.thisDevice]
+            func parts(in scope: DeletionScope) -> [DataPart] { [.looks, .closet] }
+            func delete(_ scope: DeletionScope) async -> DeletionReport {
+                try? await looks.eraseAll()
+                return DeletionReport(scope: scope, results: [(.looks, .deleted), (.closet, .failed)])
+            }
+        }
+        var services = services(DeletionReport(scope: .thisDevice, results: []))
+        services.deletion = AllButTheCloset(looks: services.looks)
+        let model = DeleteDataModel()
+        await model.load(from: services)
+        let before = try #require(model.counts)
+        #expect(before.looks > 0)
+        #expect(await !model.delete(in: services))
+        let left = try #require(model.counts)
+        #expect(left.looks == 0 && left.pieces == before.pieces)
+    }
+
     @Test func aServerStillFinishingIsSaidPlainlyAndDoneLeaves() async {
         let report = DeletionReport(
             scope: .account,
@@ -337,6 +359,7 @@ struct DeleteAccountModelTests {
         let model = DeleteDataModel(scope: .account)
         #expect(await !model.delete(in: services(report)))
         #expect(model.phase == .finished(report))
+        #expect(model.counts == nil, "Nothing is left here to count")
         let text = DeleteDataText.finished(report)
         #expect(text.contains("Everything on this iPhone is deleted and you’re signed out."))
         #expect(text.contains("Still being deleted on the server: Your account."))

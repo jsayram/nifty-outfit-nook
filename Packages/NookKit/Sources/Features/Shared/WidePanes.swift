@@ -27,6 +27,29 @@ private struct CentersShortContent: ViewModifier {
     }
 }
 
+extension EnvironmentValues {
+    /// Whether a page keeps its main button in view at the bottom of the screen, over the tab bar,
+    /// instead of at the end of its scrolling content: upright phones, where a full page would push
+    /// it off the screen. At the accessibility text sizes the button would take too much of the
+    /// screen, and in a short window too, so there it scrolls with the rest.
+    var pinsMainButton: Bool {
+        !closetIsStillImage && horizontalSizeClass == .compact && verticalSizeClass == .regular
+            && !dynamicTypeSize.isAccessibilitySize
+    }
+}
+
+extension View {
+    /// The look of a main button kept in view (`pinsMainButton`), for a page on the wall. Goes in
+    /// a `safeAreaInset`, which makes the page scroll clear of it.
+    func pinnedOnWall() -> some View {
+        padding(.horizontal, NookSpacing.screenMargin)
+            .padding(.bottom, NookSpacing.xSmall)
+            .background(Color.nook.backgroundLow.ignoresSafeArea())
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("pinned.button")
+    }
+}
+
 /// Two panes, side by side when the page is wide enough, or one above the other as on a phone
 /// (Phase 15b). The mockups' tablet layout does this for results, Style Me and the other pages
 /// that have a picture and its controls: the look on the left and what she can do with it on

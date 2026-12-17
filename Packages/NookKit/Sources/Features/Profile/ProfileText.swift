@@ -41,7 +41,7 @@ nonisolated enum ProfileText {
 
     static var fitRowDetail: String {
         String(
-            localized: "Optional · stays on this iPhone", bundle: .module, comment: "Under the Fit and measurements row"
+            localized: "Optional · saved on this iPhone", bundle: .module, comment: "Under the Fit and measurements row"
         )
     }
 
@@ -49,9 +49,13 @@ nonisolated enum ProfileText {
         String(localized: "Your try-on photo", bundle: .module, comment: "Profile row and sheet title (RD-06)")
     }
 
-    static var photoRowDetail: String {
-        String(
-            localized: "For try-on pictures later", bundle: .module, comment: "Under the Your try-on photo row")
+    /// "Later" only while real try-on pictures aren't on.
+    static func photoRowDetail(hasRealTryOn: Bool) -> String {
+        hasRealTryOn
+            ? String(localized: "For try-on pictures", bundle: .module, comment: "Under the Your try-on photo row")
+            : String(
+                localized: "For try-on pictures later", bundle: .module,
+                comment: "Under the Your try-on photo row, while real try-on pictures aren't on")
     }
 
     static var photoAdded: String {
@@ -250,7 +254,7 @@ nonisolated enum ProfileText {
 
     static var repeatNote: String {
         String(
-            localized: "Single favourite pieces can still come back. Only whole outfits are spaced out.",
+            localized: "Single favorite pieces can still come back. Only whole outfits are spaced out.",
             bundle: .module, comment: "Profile's repeat sheet note (LR-10)")
     }
 }

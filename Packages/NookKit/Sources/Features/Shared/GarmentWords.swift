@@ -66,7 +66,7 @@ nonisolated extension GarmentSubKind {
         case .scarf: String(localized: "Scarf", bundle: .module, comment: "Type of piece, within its kind")
         case .belt: String(localized: "Belt", bundle: .module, comment: "Type of piece, within its kind")
         case .hat: String(localized: "Hat", bundle: .module, comment: "Type of piece, within its kind")
-        case .jewelry: String(localized: "Jewellery", bundle: .module, comment: "Type of piece, within its kind")
+        case .jewelry: String(localized: "Jewelry", bundle: .module, comment: "Type of piece, within its kind")
         }
     }
 }
@@ -94,7 +94,7 @@ nonisolated extension ColorName {
         case .purple: String(localized: "Purple", bundle: .module, comment: "Colour name")
         case .yellow: String(localized: "Yellow", bundle: .module, comment: "Colour name")
         case .orange: String(localized: "Orange", bundle: .module, comment: "Colour name")
-        case .multicolor: String(localized: "Multicolour", bundle: .module, comment: "Colour name")
+        case .multicolor: String(localized: "Multicolor", bundle: .module, comment: "Colour name")
         }
     }
 }

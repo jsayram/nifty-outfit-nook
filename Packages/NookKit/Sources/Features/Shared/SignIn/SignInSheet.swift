@@ -194,9 +194,16 @@ struct SignInSheetContent: View {
             }
             VStack(spacing: NookSpacing.small) {
                 AppleSignInButton(isSigningIn: isSigningIn, isEnabled: isAdult, action: signIn)
+                // While Apple's request runs, the progress takes Not now's place: Apple's button
+                // stays as Apple draws it, and nothing moves.
                 NookButton(SignInText.notNow, kind: .soft, fillsWidth: true, action: notNow)
                     .disabled(isSigningIn)
                     .accessibilityIdentifier("signIn.notNow")
+                    .opacity(isSigningIn ? 0 : 1)
+                    .accessibilityHidden(isSigningIn)
+                    .overlay {
+                        if isSigningIn { progress }
+                    }
             }
             NookButton(SignInText.privacy, systemImage: "hand.raised", kind: .text, size: .small, action: privacy)
                 .frame(maxWidth: .infinity)
@@ -205,6 +212,17 @@ struct SignInSheetContent: View {
         .padding(NookSpacing.medium)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("signIn.sheet")
+    }
+
+    private var progress: some View {
+        HStack(spacing: NookSpacing.small) {
+            NookLoadingIndicator(size: .small)
+            Text(SignInText.signingIn)
+                .nookTextStyle(.body)
+                .foregroundStyle(.nook.textPrimary)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("signIn.progress")
     }
 
     private func line(_ text: String, systemImage: String) -> some View {
@@ -239,20 +257,13 @@ struct AppleSignInButton: View {
     static let cornerRadius: CGFloat = 12
 
     var body: some View {
-        ZStack {
+        Group {
             if isStill {
                 stillCopy
             } else {
                 AppleIDButton(style: colorScheme == .dark ? .white : .black, action: action)
                     .id(colorScheme)
                     .accessibilityIdentifier("signIn.apple")
-            }
-            if isSigningIn {
-                RoundedRectangle(cornerRadius: Self.cornerRadius)
-                    .fill(.black.opacity(0.35))
-                ProgressView()
-                    .tint(.white)
-                    .accessibilityLabel(Text(SignInText.signingIn))
             }
         }
         .frame(maxWidth: .infinity, minHeight: Self.height, maxHeight: Self.height)

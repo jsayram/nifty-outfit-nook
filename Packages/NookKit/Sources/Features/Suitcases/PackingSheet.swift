@@ -12,6 +12,8 @@ struct PackingSheet: View {
     @Bindable var list: ClosetModel
     /// Packs or unpacks a piece. The screen saves it and shows a toast if it couldn't.
     let toggle: (Garment.ID) -> Void
+    /// Add a piece, when her closet has none to pack.
+    var addPiece: () -> Void = {}
 
     var body: some View {
         VStack(alignment: .leading, spacing: NookSpacing.small) {
@@ -42,7 +44,11 @@ struct PackingSheet: View {
                     message: String(
                         localized: "Add pieces to your closet first, then pack them here.", bundle: .module,
                         comment: "Packing sheet: nothing in the closet"),
-                    systemImage: "hanger")
+                    systemImage: "hanger"
+                ) {
+                    NookButton(SharedText.addPiece, systemImage: "plus", fillsWidth: true, action: addPiece)
+                        .accessibilityIdentifier("packing.addPiece")
+                }
             } else {
                 NookSearchField(
                     String(localized: "Search your closet", bundle: .module, comment: "Closet search field prompt"),

@@ -25,8 +25,9 @@ nonisolated enum ClosetDestination: Hashable, Sendable {
     case recentlyDeleted
     /// Style Me with a starting piece, from Style with this (Phase 10a).
     case styleMe(startingWith: Garment.ID, name: String)
-    /// Style Me from a source, from a suitcase's "Style me from this suitcase" (Phase 13).
-    case styleMeFrom(WardrobeSource)
+    /// Style Me from a source, from a suitcase's "Style me from this suitcase" (Phase 13), or with
+    /// `nil` from the source she used last, from Saved Looks with no looks yet.
+    case styleMeFrom(WardrobeSource?)
     /// Make your own look starting from a piece, from Style with this (LR-08.3, Phase 11).
     case makeYourOwnLook(startingWith: Garment.ID, name: String)
     case profile

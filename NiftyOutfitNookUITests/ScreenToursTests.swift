@@ -87,7 +87,7 @@ final class ScreenToursTests: XCTestCase {
 
         // Saved Looks, a look, and Swap a piece from it.
         app.tabBars.firstMatch.buttons["Saved Looks"].tapUntilSelected(timeout: Self.wait)
-        expectTour("Your favourite outfits", step: 1, of: 3, in: app)
+        expectTour("Your favorite outfits", step: 1, of: 3, in: app)
         skip(in: app)
         let look = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'savedLooks.look.'")).firstMatch
         look.tapUntil(app.buttons["lookDetail.swap"], appears: Self.wait)

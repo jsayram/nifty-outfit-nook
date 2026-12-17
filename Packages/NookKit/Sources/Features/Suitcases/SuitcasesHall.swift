@@ -21,6 +21,9 @@ struct SuitcasesHall: View {
     static let scale: CGFloat = 0.74
     /// The scene's height on the page, and where the floor starts in it.
     static let height: CGFloat = 362
+    /// With no suitcases the hall ends just past the skirting, without the runner they'd stand on,
+    /// so the button under it clears the tab bar on a phone.
+    static let emptyHeight: CGFloat = 268
     static let floorY: CGFloat = 240
     /// The hall box in hall units.
     static let box = CGSize(width: 390, height: 450)
@@ -32,12 +35,14 @@ struct SuitcasesHall: View {
     static let caseSize = CGSize(width: 104, height: 182)
     static let floorLine: CGFloat = 415.4
 
+    private var height: CGFloat { favorites.isEmpty ? Self.emptyHeight : Self.height }
+
     var body: some View {
         GeometryReader { proxy in
             let originX = (proxy.size.width - Self.box.width * Self.scale) / 2
             ZStack(alignment: .topLeading) {
                 background
-                    .frame(height: Self.height)
+                    .frame(height: height)
                 hallArt
                     .frame(width: Self.box.width, height: Self.box.height, alignment: .topLeading)
                     .scaleEffect(Self.scale, anchor: .topLeading)
@@ -52,9 +57,9 @@ struct SuitcasesHall: View {
                             y: 347)
                 }
             }
-            .frame(width: proxy.size.width, height: Self.height, alignment: .topLeading)
+            .frame(width: proxy.size.width, height: height, alignment: .topLeading)
         }
-        .frame(height: Self.height)
+        .frame(height: height)
         .clipped()
         .accessibilityHidden(true)
     }
@@ -75,7 +80,9 @@ struct SuitcasesHall: View {
             art(.hallPeg, CGRect(x: 42, y: 64, width: 12, height: 12))
             art(.hallMirror, CGRect(x: 300, y: 50, width: 64, height: 78))
             art(.hallConsole, CGRect(x: 276, y: 158, width: 112, height: 174))
-            art(.hallRunner, CGRect(x: 9, y: 342, width: 372, height: 108))
+            if !favorites.isEmpty {
+                art(.hallRunner, CGRect(x: 9, y: 342, width: 372, height: 108))
+            }
             ForEach(Array(favorites.prefix(3).enumerated()), id: \.element.id) { index, suitcase in
                 Button {
                     choose(suitcase)

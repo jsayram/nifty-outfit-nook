@@ -7,6 +7,7 @@ import Models
 actor HeldClosetStore: ClosetStore {
     private let base: any ClosetStore
     private var holdsNextRead = false
+    private var failsReads = false
     private var held: [CheckedContinuation<Void, Never>] = []
 
     init(_ base: any ClosetStore) {
@@ -16,6 +17,11 @@ actor HeldClosetStore: ClosetStore {
     /// Holds the next `garments()` or `garment(_:)` after it has read.
     func holdNextRead() {
         holdsNextRead = true
+    }
+
+    /// Makes every read fail, until it's turned off again.
+    func failReads(_ fails: Bool) {
+        failsReads = fails
     }
 
     /// Waits until a read is being held, for up to two seconds.
@@ -38,12 +44,14 @@ actor HeldClosetStore: ClosetStore {
     }
 
     func garments() async throws(StoreError) -> [Garment] {
+        if failsReads { throw .unavailable }
         let garments = try await base.garments()
         await holdIfAsked()
         return garments
     }
 
     func garment(_ id: Garment.ID) async throws(StoreError) -> Garment {
+        if failsReads { throw .unavailable }
         let garment = try await base.garment(id)
         await holdIfAsked()
         return garment

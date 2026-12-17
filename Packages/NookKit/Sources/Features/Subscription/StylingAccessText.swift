@@ -88,7 +88,7 @@ nonisolated enum StylingAccessText {
         case .trial:
             guard status.willAutoRenew else {
                 return String(
-                    localized: "Your free month ends \(end). You’ve cancelled, so nothing will be charged.",
+                    localized: "Your free month ends \(end). You’ve canceled, so nothing will be charged.",
                     bundle: .module, comment: "Styling access: trial, cancelled. The argument is a date.")
             }
             if let price {

@@ -17,6 +17,9 @@ nonisolated struct HomeRoomContent: Hashable, Sendable {
     /// Her most recently saved looks, newest first, in the three frames under the shelf
     /// (Phase 12a). Empty frames stay empty.
     var framedLooks: [FramedLook]
+    /// True once her closet has loaded with nothing in it: the wardrobe's rail is drawn bare.
+    /// While it loads, or when it couldn't be read, the rail keeps its clothes.
+    var wardrobeIsEmpty: Bool
 
     init(
         signName: String? = nil,
@@ -24,7 +27,8 @@ nonisolated struct HomeRoomContent: Hashable, Sendable {
         hamper: HamperState? = nil,
         occasion: Occasion? = nil,
         weather: WeatherSnapshot? = nil,
-        framedLooks: [FramedLook] = []
+        framedLooks: [FramedLook] = [],
+        wardrobeIsEmpty: Bool = false
     ) {
         self.signName = signName
         self.source = source
@@ -32,6 +36,7 @@ nonisolated struct HomeRoomContent: Hashable, Sendable {
         self.occasion = occasion
         self.weather = weather
         self.framedLooks = framedLooks
+        self.wardrobeIsEmpty = wardrobeIsEmpty
     }
 
     var window: RoomWindow { RoomWindow(weather: weather) }

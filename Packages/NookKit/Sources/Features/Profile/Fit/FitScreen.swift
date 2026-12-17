@@ -96,7 +96,9 @@ struct FitScreen: View {
             toast = NookToastMessage(
                 FitText.removed(piece.brand), systemImage: "minus.circle", actionTitle: FitText.undo
             ) {
-                Task { _ = await model.restore(removed, in: services) }
+                $toast.undoing {
+                    if !(await model.restore(removed, in: services)) { throw StoreError.unavailable }
+                }
             }
         }
     }

@@ -107,7 +107,7 @@ struct SettingsPage<Content: View>: View {
             .padding(.top, NookSpacing.small)
             .padding(.bottom, NookSpacing.xxxLarge)
             .readablePane()
-            .background(Color.nook.floor)
+            .pageFloor()
         }
     }
 }

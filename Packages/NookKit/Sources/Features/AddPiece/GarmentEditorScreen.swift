@@ -100,14 +100,14 @@ struct GarmentEditorScreen: View {
             // Add a piece's quick tour (Phase 16b), on its first step only: the photo choices and
             // Describe in words.
             .screenTour(
-                AddPieceTour.definition,
+                AddPieceTour.definition(usesSamples: !model.usesSystemPicker),
                 isReady: model.isNewPiece && model.phase == .editing && model.step == .choose && !confirmsDiscard
                     && !choosesPhotoSource && picking.step == nil
             )
             // Editing a piece she has has its own tour (Stage A audit): the photo, the details and
             // Save. Not over the card that offers to carry on with a draft.
             .screenTour(
-                EditPieceTour.definition,
+                EditPieceTour.definition(usesSamples: !model.usesSystemPicker),
                 isReady: !model.isNewPiece && model.phase == .editing && model.step == .details
                     && model.pendingDraft == nil && !confirmsDiscard && !choosesPhotoSource && picking.step == nil
             )

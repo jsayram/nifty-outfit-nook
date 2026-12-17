@@ -103,7 +103,7 @@ struct GarmentEditorPage: View {
         case .gone:
             NookEmptyState(
                 String(
-                    localized: "This piece isn’t in your closet any more", bundle: .module,
+                    localized: "This piece isn’t in your closet anymore", bundle: .module,
                     comment: "Garment detail: the piece was deleted elsewhere"),
                 message: String(
                     localized: "Deleted pieces stay in Recently deleted for 30 days.", bundle: .module,

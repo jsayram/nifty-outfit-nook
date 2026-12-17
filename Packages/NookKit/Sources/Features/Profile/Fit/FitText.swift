@@ -8,8 +8,9 @@ nonisolated enum FitText {
 
     static var lede: String {
         String(
-            localized: "Everything here is optional. It stays private, on this iPhone.", bundle: .module,
-            comment: "Fit and measurements: under the title")
+            localized:
+                "Everything here is optional. It’s saved on this iPhone and sent to the stylist only if you allow it.",
+            bundle: .module, comment: "Fit and measurements: under the title")
     }
 
     // MARK: Usual fit (LR-18)
@@ -52,7 +53,7 @@ nonisolated enum FitText {
         case .imperial:
             String(localized: "Inches and pounds", bundle: .module, comment: "VoiceOver: units choice")
         case .metric:
-            String(localized: "Centimetres and kilograms", bundle: .module, comment: "VoiceOver: units choice")
+            String(localized: "Centimeters and kilograms", bundle: .module, comment: "VoiceOver: units choice")
         }
     }
 
@@ -160,7 +161,7 @@ nonisolated enum FitText {
         case (_, .imperial):
             String(localized: "\(name) in inches", bundle: .module, comment: "VoiceOver: a measurement box")
         case (_, .metric):
-            String(localized: "\(name) in centimetres", bundle: .module, comment: "VoiceOver: a measurement box")
+            String(localized: "\(name) in centimeters", bundle: .module, comment: "VoiceOver: a measurement box")
         }
     }
 
@@ -195,7 +196,7 @@ nonisolated enum FitText {
                     bundle: .module, comment: "A measurement isn't a number or is out of range")
             case (_, .metric):
                 String(
-                    localized: "Enter a number of centimetres between \(low) and \(high), or leave it empty.",
+                    localized: "Enter a number of centimeters between \(low) and \(high), or leave it empty.",
                     bundle: .module, comment: "A measurement isn't a number or is out of range")
             }
         }
@@ -214,7 +215,7 @@ nonisolated enum FitText {
     static var privacy: String {
         String(
             localized:
-                "Private. Saved only on this iPhone, and nothing here is sent anywhere in this test build. Changing it never restyles a saved look.",
+                "Saved on this iPhone. If you allow the stylist, your height, measurements and weight go to Anthropic when they help with a request. Changing them never restyles a saved look.",
             bundle: .module, comment: "Fit and measurements: the privacy line at the bottom")
     }
 
@@ -238,7 +239,7 @@ nonisolated enum FitText {
 
     static var addPieceExample: String {
         String(
-            localized: "For example: your favourite jeans or a blazer that fits perfectly.", bundle: .module,
+            localized: "For example: your favorite jeans or a blazer that fits perfectly.", bundle: .module,
             comment: "Shown only while she has no fitting pieces (LR-13.3)")
     }
 

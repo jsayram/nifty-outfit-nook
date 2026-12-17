@@ -31,9 +31,10 @@ struct HomeSnapshotTests {
         assertRoomSnapshot(Self.demo, on: phone, named: phone.rawValue)
     }
 
-    /// A fresh install: no name on the sign, an empty closet.
+    /// A fresh install: no name on the sign, an empty closet with nothing on the wardrobe's rail.
     @Test func emptyRoom() {
-        let empty = HomeRoomContent(signName: "", source: SourcePlate(kind: .mainCloset, pieceCount: 0), hamper: .off)
+        let empty = HomeRoomContent(
+            signName: "", source: SourcePlate(kind: .mainCloset, pieceCount: 0), hamper: .off, wardrobeIsEmpty: true)
         assertRoomSnapshot(empty, on: .iPhone17, named: "empty")
     }
 

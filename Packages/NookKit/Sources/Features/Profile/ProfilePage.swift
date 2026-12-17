@@ -28,6 +28,8 @@ struct ProfilePage: View {
     var showsBackups = false
     /// Phase 21b: only in a build with iCloud on.
     var showsICloud = false
+    /// Real try-on pictures are on (`NookServices.tryOnPipeline`).
+    var hasRealTryOn = false
     var actions = ProfileActions()
 
     @Environment(\.closetIsStillImage) private var isStillImage
@@ -61,7 +63,7 @@ struct ProfilePage: View {
                 .padding(.top, NookSpacing.large)
                 .padding(.bottom, NookSpacing.xxxLarge)
                 .readablePane()
-                .background(Color.nook.floor)
+                .pageFloor()
         }
     }
 
@@ -112,7 +114,7 @@ struct ProfilePage: View {
             }
             .tourAnchor(ProfileTour.Anchor.fit, label: ProfileText.fitRow) { actions.open(.fit) }
             row(
-                ProfileText.photoRow, subtitle: ProfileText.photoRowDetail,
+                ProfileText.photoRow, subtitle: ProfileText.photoRowDetail(hasRealTryOn: hasRealTryOn),
                 value: model.hasTryOnPhoto ? ProfileText.photoAdded : ProfileText.photoNotAdded,
                 systemImage: "camera", identifier: "profile.tryOnPhoto"
             ) {

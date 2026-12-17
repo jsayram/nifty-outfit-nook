@@ -334,6 +334,8 @@ final class YourLooksModel {
         } catch is StylingContextError {
             return finish(.requestChanged, run: thisRun)
         } catch {
+            // The Saved tab reads the same stores, so it says so too instead of looking empty.
+            if thisRun == run { looksUnavailable = true }
             return finish(.closetUnavailable, run: thisRun)
         }
         usablePieces = context.eligibleGarments.count
@@ -570,12 +572,17 @@ final class YourLooksModel {
         looks.filter { $0.isSaved && $0.source == request.source && $0.occasion == request.occasion }
     }
 
-    /// Reads the looks again, for the Saved tab. Sends nothing.
+    /// Reads the looks again, for the Saved tab, and her pieces if they haven't been read: the
+    /// saved looks are drawn from them. Sends nothing.
     func reloadLooks() async {
         let load = lookLoads.begin()
         do {
             let looks = try await services.looks.looks()
+            let pieces = garments.isEmpty ? try await services.closet.garments() : nil
             guard lookLoads.isCurrent(load) else { return }
+            if let pieces {
+                garments = Dictionary(pieces.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+            }
             self.looks = looks
             looksUnavailable = false
         } catch {

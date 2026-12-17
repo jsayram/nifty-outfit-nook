@@ -312,7 +312,7 @@ struct ResultActions: View {
                 swap
                 ask
             }
-            if needsConnection || (services.tryOnPipeline == nil && !services.cloudUnavailable) {
+            if needsConnection || services.simulatesTryOn {
                 finePrint
             }
         }
@@ -362,10 +362,7 @@ struct ResultActions: View {
             systemImage: "camera", kind: .soft, fillsWidth: true, fillsHeight: true
         ) { actions.tryOn(look) }
         .disabled(needsConnection)
-        .accessibilityHint(
-            Text(
-                "Makes a simulated picture of this look.", bundle: .module, comment: "VoiceOver hint on Try it on")
-        )
+        .accessibilityHint(Text(SharedText.tryOnHint(simulated: services.simulatesTryOn)))
         .accessibilityIdentifier("results.tryOn")
         .tourAnchor(
             YourLooksTour.Anchor.tryOn,

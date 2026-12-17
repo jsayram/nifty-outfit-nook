@@ -70,6 +70,12 @@ final class DeleteDataModel {
             subscriptionGroupID = await subscriptions.subscriptionGroupID()
             unusedCredits = (try? await services.paid.usage())?.credits
         }
+        guard loads.isCurrent(load) else { return }
+        await readCounts(from: services)
+    }
+
+    private func readCounts(from services: NookServices) async {
+        let load = loads.begin()
         do {
             var counts = Counts()
             counts.pieces = try await services.closet.garments().count
@@ -118,7 +124,16 @@ final class DeleteDataModel {
             phase = .ready
             return true
         }
-        phase = report.isLocalComplete ? .finished(report) : .incomplete(report)
+        if report.isLocalComplete {
+            // Nothing is left here to count.
+            _ = loads.begin()
+            counts = nil
+            phase = .finished(report)
+        } else {
+            // What's left, which is what Try again deletes.
+            await readCounts(from: services)
+            phase = .incomplete(report)
+        }
         return false
     }
 }

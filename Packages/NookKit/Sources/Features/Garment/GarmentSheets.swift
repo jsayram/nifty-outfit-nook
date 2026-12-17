@@ -107,7 +107,7 @@ struct RemoveFromClosetChoices: View {
             } label: {
                 NookRow(
                     String(
-                        localized: "I don’t have it any more", bundle: .module, comment: "Remove from closet choice"),
+                        localized: "I don’t have it anymore", bundle: .module, comment: "Remove from closet choice"),
                     subtitle: String(
                         localized: "It leaves your closet, suitcases and styling. Your saved looks keep it.",
                         bundle: .module, comment: "Remove from closet: what I don't have it any more does"),

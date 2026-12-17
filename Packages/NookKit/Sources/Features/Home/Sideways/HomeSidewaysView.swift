@@ -309,8 +309,10 @@ struct SidewaysScene: View {
             window
             tappable(.wardrobe) {
                 art(.wardrobe, at: SidewaysStage.wardrobe)
-                art(.wardrobeRail, at: SidewaysStage.onWardrobe(RoomStage.wardrobeRail))
-                art(.flats, at: SidewaysStage.onWardrobe(RoomStage.wardrobeFlats))
+                if !content.wardrobeIsEmpty {
+                    art(.wardrobeRail, at: SidewaysStage.onWardrobe(RoomStage.wardrobeRail))
+                    art(.flats, at: SidewaysStage.onWardrobe(RoomStage.wardrobeFlats))
+                }
             }
             tappable(.nameSign) {
                 art(.nameSign, at: SidewaysStage.sign)

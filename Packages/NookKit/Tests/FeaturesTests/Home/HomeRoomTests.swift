@@ -101,6 +101,7 @@ struct HomeModelTests {
         #expect(model.content.signName == "Lily")
         #expect(model.content.source.kind == .mainCloset)
         #expect(model.content.source.pieceCount == 17)
+        #expect(!model.content.wardrobeIsEmpty)
         // Lily's default has laundry tracking off (RD-11).
         #expect(model.content.hamper == .off)
     }
@@ -111,6 +112,8 @@ struct HomeModelTests {
         #expect(model.phase == .loaded)
         #expect(model.content.signName == "")
         #expect(model.content.source.countText == "Empty")
+        // Nothing hangs on the wardrobe's rail (N5).
+        #expect(model.content.wardrobeIsEmpty)
         #expect(model.content.hamper == .off)
     }
 
@@ -138,6 +141,8 @@ struct HomeModelTests {
         #expect(model.content.signName == "")
         #expect(model.content.source.pieceCount == nil)
         #expect(model.content.hamper == nil)
+        // Not known to be empty, so the rail keeps its clothes.
+        #expect(!model.content.wardrobeIsEmpty)
     }
 
     /// Without real services (a preview), the room says it couldn't load rather than pretending

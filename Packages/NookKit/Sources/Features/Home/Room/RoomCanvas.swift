@@ -187,8 +187,10 @@ struct RoomCanvas: View {
         control(.wardrobe) {
             ZStack(alignment: .topLeading) {
                 art(.wardrobe, at: plan.wardrobe)
-                art(.wardrobeRail, at: plan.wardrobeRail)
-                art(.flats, at: plan.wardrobeFlats)
+                if !content.wardrobeIsEmpty {
+                    art(.wardrobeRail, at: plan.wardrobeRail)
+                    art(.flats, at: plan.wardrobeFlats)
+                }
                 ClosetPlate().roomFrame(layout.rect(plan.closetPlate))
             }
         }

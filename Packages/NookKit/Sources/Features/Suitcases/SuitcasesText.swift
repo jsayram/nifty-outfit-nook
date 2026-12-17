@@ -21,7 +21,7 @@ nonisolated enum SuitcasesText {
     }
 
     static var favourites: String {
-        String(localized: "Favourites", bundle: .module, comment: "Suitcases: heading over the three favourites")
+        String(localized: "Favorites", bundle: .module, comment: "Suitcases: heading over the three favourites")
     }
 
     static var favouritesNote: String {

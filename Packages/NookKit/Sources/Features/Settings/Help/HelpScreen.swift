@@ -22,6 +22,7 @@ struct HelpScreen: View {
             open: open,
             keepsChanges: services.keepsChanges,
             hasStylingAccess: hasStylingAccess,
+            simulatesTryOn: services.simulatesTryOn,
             toggle: { id in
                 withAnimation(reduceMotion ? nil : .snappy) {
                     if open.contains(id) { open.remove(id) } else { open.insert(id) }
@@ -57,9 +58,16 @@ struct HelpPage: View {
     var keepsChanges = false
     /// 30a: whether she has styling access, for "Free and paid".
     var hasStylingAccess = false
+    /// Whether try-on pictures are simulated (`NookServices.simulatesTryOn`).
+    var simulatesTryOn = true
     var toggle: (HelpTopic.ID) -> Void = { _ in }
     var sendFeedback: () -> Void = {}
     var version = AppVersion.current
+
+    private var topics: [HelpTopic] {
+        HelpContent.topics(
+            keepsChanges: keepsChanges, hasStylingAccess: hasStylingAccess, simulatesTryOn: simulatesTryOn)
+    }
 
     var body: some View {
         SettingsPage(
@@ -68,12 +76,7 @@ struct HelpPage: View {
             ForEach(HelpTopic.Section.allCases, id: \.self) { section in
                 SettingsGroup(header: HelpContent.title(section)) {
                     VStack(spacing: NookSpacing.xxSmall) {
-                        ForEach(
-                            HelpContent.topics(keepsChanges: keepsChanges, hasStylingAccess: hasStylingAccess).filter {
-                                $0.section == section
-                            }
-                        ) {
-                            topic in
+                        ForEach(topics.filter { $0.section == section }) { topic in
                             HelpTopicView(topic: topic, isOpen: open.contains(topic.id)) {
                                 toggle(topic.id)
                             }
