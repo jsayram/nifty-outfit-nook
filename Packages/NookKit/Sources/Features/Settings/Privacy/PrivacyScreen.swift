@@ -238,7 +238,7 @@ struct PrivacyPage: View {
 
             SettingsGroup(header: PrivacyText.staysHeader, identifier: "privacy.stays") {
                 ForEach(PrivacyText.stays, id: \.title) { item in
-                    SettingsInfoRow(title: item.title, systemImage: item.systemImage)
+                    SettingsInfoRow(title: item.title, detail: item.detail, systemImage: item.systemImage)
                 }
                 SettingsNote(keepsChanges ? PrivacyText.staysNoteKept : PrivacyText.staysNote)
             }
@@ -365,16 +365,30 @@ nonisolated enum PrivacyText {
                     localized: "Saved looks and try-on pictures", bundle: .module,
                     comment: "Privacy and terms: what stays on the iPhone"),
                 systemImage: "bookmark"),
+            // N10: her measurements and weight are named under Style Me instead, since the
+            // stylist gets them when they help (D10), and her usual fit goes as the request's
+            // comfort when she doesn't pick one.
             PrivacyItem(
                 title: String(
-                    localized: "Your name, measurements, weight and fit", bundle: .module,
+                    localized: "Your name", bundle: .module,
                     comment: "Privacy and terms: what stays on the iPhone"),
-                systemImage: "ruler"),
+                systemImage: "person"),
             PrivacyItem(
                 title: String(
                     localized: "Preferences and what Style Me remembers", bundle: .module,
                     comment: "Privacy and terms: what stays on the iPhone"),
                 systemImage: "slider.horizontal.3"),
+            // D33: an AI job is kept on the iPhone while it runs and for a day after it finishes
+            // (`AIJobs`, `keepFinishedFor`).
+            PrivacyItem(
+                title: String(
+                    localized: "AI requests in progress", bundle: .module,
+                    comment: "Privacy and terms: what stays on the iPhone (D33)"),
+                detail: String(
+                    localized:
+                        "Kept while they run and for a day after, so the result still reaches you if you leave or the app closes.",
+                    bundle: .module, comment: "Privacy and terms: under AI requests in progress (D33)"),
+                systemImage: "hourglass"),
         ]
     }
 
@@ -430,10 +444,8 @@ nonisolated enum PrivacyText {
             PrivacyItem(
                 title: String(
                     localized: "Style Me and swaps", bundle: .module, comment: "Privacy and terms: a later feature"),
-                detail: String(
-                    localized:
-                        "Piece names, kinds and colors, the occasion and the weather, when you tap Style me. Never your photos or your name.",
-                    bundle: .module, comment: "Privacy and terms: what Style Me would send"),
+                // N10: the same words as the stylist's switch, which name her measurements and weight (D10).
+                detail: StylistConsentText.switchDetail,
                 systemImage: "sparkles"),
             PrivacyItem(
                 title: String(

@@ -23,8 +23,8 @@ final class HomeModel {
     /// Pieces in her closet marked as in the wash, counted even while tracking is off, since
     /// the marks are kept (RD-11). The laundry sheet mentions them.
     private(set) var keptDirtyCount = 0
-    /// Apple Weather's credit, shown while its forecast is in the window (Phase 29). `nil` when
-    /// there's no weather, or when the weather isn't Apple's.
+    /// Apple Weather's credit, shown in the weather sheet the window opens (Phase 29; off the rug
+    /// since N10). `nil` when there's no weather, or when the weather isn't Apple's.
     private(set) var weatherCredit: WeatherCredit?
     @ObservationIgnored private var loads = LoadGeneration()
 

@@ -99,6 +99,26 @@ struct SettingsSnapshotTests {
             colorScheme: .dark, named: "privacy-weather-blocked-dark")
     }
 
+    /// N10 (D32): the weather sheet Home's window opens. Apple's forecast with its credit right
+    /// under the weather, and sample weather, which has no credit and says it's a sample.
+    @Test func weatherAbout() {
+        let snapshot = WeatherSnapshot(
+            condition: .rain, temperatureCelsius: 14.5, isNight: false, observedAt: .distantPast, lowCelsius: 10,
+            highCelsius: 17, precipitationChance: 0.6)
+        assertSnapshot(
+            WeatherAbout(snapshot: snapshot, isSample: false, credit: WeatherCredit(), openSettings: {})
+                .padding(NookSpacing.medium)
+                .background(Color.nook.floor)
+                .environment(\.locale, Locale(identifier: "en_US")),
+            named: "weather-about-live")
+        assertSnapshot(
+            WeatherAbout(snapshot: snapshot, isSample: true, credit: nil, openSettings: {})
+                .padding(NookSpacing.medium)
+                .background(Color.nook.floor)
+                .environment(\.locale, Locale(identifier: "en_US")),
+            colorScheme: .dark, named: "weather-about-sample-dark")
+    }
+
     /// F1 (D24): "Help improve the app" on, with Reset analytics ID and Delete my analytics data.
     @Test func privacyAnalytics() {
         assertSnapshot(

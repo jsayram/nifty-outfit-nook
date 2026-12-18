@@ -302,6 +302,8 @@ struct SidewaysScene: View {
     let open: (RoomControl) -> Void
     let animates: Bool
 
+    @Environment(\.openRoomWindow) private var openWindow
+
     var body: some View {
         let look = HamperLook(hamper: content.hamper)
         ZStack(alignment: .topLeading) {
@@ -356,8 +358,14 @@ struct SidewaysScene: View {
                 .transition(.opacity)
         }
         .animation(.easeInOut(duration: 0.4), value: window)
+        // The scene is hidden from VoiceOver, as the drawings for the other controls are; a tap
+        // opens today's weather while the window shows it (N10). Before `roomFrame`, whose
+        // `.position` fills the scene.
+        .frame(width: layout.rect(SidewaysStage.window).width, height: layout.rect(SidewaysStage.window).height)
+        .contentShape(Rectangle())
+        .onTapGesture { openWindow?() }
+        .allowsHitTesting(openWindow != nil)
         .roomFrame(layout.rect(SidewaysStage.window))
-        .allowsHitTesting(false)
     }
 
     private func art(_ art: RoomArt, at stage: CGRect) -> some View {

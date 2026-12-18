@@ -102,6 +102,14 @@ struct HomeScreen: View {
                             self.sheet = nil
                             path.append(.profile)
                         }
+                    case .weather:
+                        WeatherAbout(
+                            snapshot: model.content.weather, isSample: services.usesSampleWeather,
+                            credit: model.weatherCredit,
+                            openSettings: {
+                                self.sheet = nil
+                                path.append(.privacy)
+                            })
                     }
                 }
                 .nookToast($toast)
@@ -125,45 +133,36 @@ struct HomeScreen: View {
     /// The room, the large-text rows or the sideways room (`HomeLayout`). Each draws the same
     /// content and opens the same places, so turning the phone or changing the text size keeps
     /// whatever is open.
-    @ViewBuilder
     private var home: some View {
+        room.environment(\.openRoomWindow, openWindow)
+    }
+
+    @ViewBuilder
+    private var room: some View {
         switch layout {
         case .room:
             HomeRoomView(content: model.content, open: open, openLook: openLook)
                 .overlay(alignment: .bottom) {
                     // Over the rug, between the hamper and the bed, clear of every control.
-                    VStack(spacing: NookSpacing.xSmall) {
-                        errorBanner
-                        weatherCredit
-                    }
-                    .padding(.horizontal, NookSpacing.screenMargin)
-                    .padding(.bottom, NookSpacing.small)
+                    errorBanner
+                        .padding(.horizontal, NookSpacing.screenMargin)
+                        .padding(.bottom, NookSpacing.small)
                 }
         case .largeText:
             HomeLargeTextView(content: model.content, open: open) {
-                VStack(alignment: .leading, spacing: 0) {
-                    errorBanner.padding(.top, 14)
-                    weatherCredit.padding(.top, NookSpacing.xSmall)
-                }
+                errorBanner.padding(.top, 14)
             }
         case .sideways:
             HomeSidewaysView(
                 content: model.content, open: open, openProfile: { path.append(.profile) },
-                notice: {
-                    errorBanner
-                    weatherCredit
-                })
+                notice: { errorBanner })
         }
     }
 
-    /// Apple Weather's credit, which has to show wherever its forecast does (PRD 11.5).
-    @ViewBuilder
-    private var weatherCredit: some View {
-        if let credit = model.weatherCredit {
-            WeatherCreditView(credit: credit)
-                .padding(.horizontal, NookSpacing.small)
-                .background(.ultraThinMaterial, in: Capsule())
-        }
+    /// The window opens today's weather, with Apple Weather's credit right under it, while it
+    /// shows weather (D32, N10). The credit used to sit over the rug, on Maya's feet.
+    private var openWindow: OpenRoomWindowAction? {
+        model.content.window == .plain ? nil : OpenRoomWindowAction { sheet = .weather }
     }
 
     private var isReadyForTour: Bool {

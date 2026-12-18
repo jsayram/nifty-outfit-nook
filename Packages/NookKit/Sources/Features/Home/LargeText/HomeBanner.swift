@@ -12,6 +12,8 @@ struct HomeBanner: View {
     let content: HomeRoomContent
     let open: (RoomControl) -> Void
 
+    @Environment(\.openRoomWindow) private var openWindow
+
     static let height: CGFloat = 186
 
     // Sizes and places from `home-ax.html`, in points.
@@ -90,11 +92,7 @@ struct HomeBanner: View {
                 .transition(.opacity)
         }
         .animation(.easeInOut(duration: 0.4), value: window)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(window.accessibilityLabel ?? "")
-        .accessibilityAddTraits(.isImage)
-        .accessibilityIdentifier("home.window")
-        .accessibilityHidden(window.accessibilityLabel == nil)
+        .roomWindowButton(window, open: openWindow)
     }
 
     private var sign: some View {

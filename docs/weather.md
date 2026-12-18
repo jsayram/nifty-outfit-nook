@@ -26,7 +26,9 @@ Live weather feeds two things: the Home window, and the weather in a styling req
 
 ## Apple Weather credit
 
-Apple requires its mark and a legal link wherever its data shows. `WeatherCreditView` is shown under Home's room (all three layouts), under Style Me's Weather row while "Use today's weather" is chosen, and in the weather settings. The mark comes from WeatherKit's attribution URLs (light and dark); the words "Apple Weather" stand in while it loads. The link goes to the URL WeatherKit returns, or Apple's published page if it can't be asked. It isn't shown for the stand-in weather in Release builds.
+Apple requires its mark and a legal link wherever its data shows. `WeatherCreditView` is shown right under Style Me's Weather row while "Use today's weather" is chosen, in the weather sheet (`WeatherAbout`), and in the weather settings. Since N10 (D32, and Jose on 17 December 2026: "right under the weather that Style Me shows") it no longer sits over Home's rug: Home's window, in all three layouts, opens the weather sheet while it shows weather, with today's weather in words, the credit right under it, where the weather comes from and Weather settings. Style Me's Weather sheet ends with the same note and credit.
+
+While the weather is a sample (`NOOK_WEATHERKIT = NO`, Release included), nothing presents it as a forecast: Style Me's row says "This is sample weather for now, not a forecast.", the weather sheet says it's a sample and that nothing is sent, and Privacy and terms says the app can't get real forecasts yet (and drops the Live weather "off" note, which would be untrue while the sample shows). The mark comes from WeatherKit's attribution URLs (light and dark); the words "Apple Weather" stand in while it loads. The link goes to the URL WeatherKit returns, or Apple's published page if it can't be asked. It isn't shown for the stand-in weather in Release builds.
 
 ## Turning on WeatherKit (Jose)
 

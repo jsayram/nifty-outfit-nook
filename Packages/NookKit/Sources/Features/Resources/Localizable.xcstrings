@@ -1621,7 +1621,7 @@
     "What’s it about?" : {
       "comment" : "Report sheet: above the subject choice"
     },
-    "What’s sent, when you tap Style me, swap a piece or ask the stylist: short descriptions of the pieces involved (kind, color, fabric, the names you gave them), the occasion, the weather (like “cool and rainy”), any note you type, your recent looks so ideas don’t repeat, and your height, measurements and weight when they help with the request, like your inseam for trousers." : {
+    "What’s sent, when you tap Style me, swap a piece or ask the stylist: short descriptions of the pieces involved (kind, color, fit, how dressy and warm they are, the names you gave them), the occasion, the comfort and color you want, the weather (like “cool and rainy”), any note you type, your recent looks so ideas don’t repeat, and your height, measurements and weight when they help with the request, like your inseam for pants." : {
       "comment" : "Stylist consent: what is sent"
     },
     "What’s wrong?" : {
@@ -6482,9 +6482,6 @@
     "Pictures need a connection" : {
       "comment" : "Try it on sheet: offline"
     },
-    "Piece names, kinds and colors, the occasion and the weather, when you tap Style me. Never your photos or your name." : {
-      "comment" : "Privacy and terms: what Style Me would send"
-    },
     "Piece to swap" : {
       "comment" : "Swap: VoiceOver name of the piece chips"
     },
@@ -9759,9 +9756,6 @@
     },
     "Your name sign opens Profile, where you can replay these tours." : {
       "comment" : "Home tour, step 4, on the iPad, at large text sizes and sideways"
-    },
-    "Your name, measurements, weight and fit" : {
-      "comment" : "Privacy and terms: what stays on the iPhone"
     },
     "Your note shows here, exactly as it will be sent." : {
       "comment" : "Send feedback: the preview before she has written anything"

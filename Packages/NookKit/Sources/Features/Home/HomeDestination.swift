@@ -47,6 +47,8 @@ nonisolated enum HomeDestination: Hashable, Sendable {
 nonisolated enum HomeSheet: String, Identifiable, Hashable, Sendable {
     /// What laundry tracking does, with Turn on, when it's off (RD-11).
     case laundryTracking
+    /// Today's weather and where it comes from, with Apple Weather's credit, from the window (D32).
+    case weather
 
     var id: String { rawValue }
 
@@ -54,6 +56,7 @@ nonisolated enum HomeSheet: String, Identifiable, Hashable, Sendable {
         switch self {
         case .laundryTracking:
             String(localized: "Laundry tracking is off", bundle: .module, comment: "Sheet title")
+        case .weather: WeatherAboutText.title
         }
     }
 
@@ -63,6 +66,7 @@ nonisolated enum HomeSheet: String, Identifiable, Hashable, Sendable {
             String(
                 localized: "It’s optional, and off for now.", bundle: .module,
                 comment: "Under the laundry tracking sheet's title")
+        case .weather: nil
         }
     }
 }

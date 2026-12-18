@@ -55,6 +55,8 @@ Every issue fails the test unless `AuditExclusions` (in `NiftyOutfitNookUITests/
 
 Found on the iOS 26.5 simulators (iPhone 12 and iPhone 17) with Xcode 26.6. Xcode 27.1 on iOS 27.0 reported the four element-less clipped-text issues in the table and nothing else new. A new Xcode can report different issues, so expect to look at this list again then.
 
+Xcode 27.1 on iOS 27.0 also reports every line of a sheet at its medium height as clipped, though the words are whole on screen (seen on Laundry's sheet and Home's weather sheet, 18 December 2026). So the walk drags a sheet to full height before it audits it.
+
 ## The iPhone 12 simulator
 
 An iPhone 12 simulator (390 x 844 points, iOS 26.5) stood in for Lily's phone:
