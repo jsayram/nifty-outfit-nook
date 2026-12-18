@@ -4,7 +4,8 @@ import SwiftUI
 
 /// Apple Weather's credit: its mark and a link to the legal page for the data sources. Apple
 /// requires it wherever WeatherKit data shows (PRD 11.5, closet `compliance/PERMISSIONS.md`):
-/// Home's window, Style Me's Weather row, and the weather settings.
+/// right under Style Me's Weather row, in the weather sheet that Home's window and Style Me's
+/// Weather row open (N10), and in the weather settings.
 ///
 /// The mark comes from the URLs WeatherKit gives (light and dark versions). While it loads, or
 /// when there are none, the words "Apple Weather" stand in, so the credit never goes missing.

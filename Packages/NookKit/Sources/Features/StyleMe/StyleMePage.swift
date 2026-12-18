@@ -138,7 +138,9 @@ struct StyleMePage: View {
                 String(localized: "Options", bundle: .module, comment: "Style Me section"),
                 detail: String(localized: "For this request only", bundle: .module, comment: "Style Me section detail")
             )
-            WeatherRow(choice: weatherChoice, reading: model.weather)
+            WeatherRow(
+                choice: weatherChoice, reading: model.weather, isSample: model.usesSampleWeather,
+                credit: model.weatherCredit)
             if let credit = model.weatherCredit, weatherChoice.wrappedValue == .useToday {
                 WeatherCreditView(credit: credit)
                     .padding(.horizontal, NookSpacing.medium)

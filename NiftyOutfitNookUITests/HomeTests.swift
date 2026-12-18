@@ -117,7 +117,8 @@ final class HomeTests: XCTestCase {
         let row = app.buttons["styleMe.weather"]
         laptop.tapUntil(row, appears: Self.wait)
         XCTAssertTrue(waitForLabel(of: row, containing: "30° and snow"), row.label)
-        XCTAssertTrue(row.label.contains("Your looks are picked for today’s weather."), row.label)
+        // Debug builds have WeatherKit off, so the weather is a sample and the row says so (N10).
+        XCTAssertTrue(row.label.contains("This is sample weather for now, not a forecast."), row.label)
 
         for (option, value) in [("weather.indoors", "Indoors"), ("weather.ignore", "Ignored")] {
             let choice = app.buttons[option]

@@ -21,6 +21,7 @@ struct RoomCanvas: View {
     @Environment(\.roomIsStillImage) private var isStillImage
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.setDarkMode) private var setDarkMode
+    @Environment(\.openRoomWindow) private var openWindow
 
     /// Maya wakes when the lights come back on (N3): her z's fade and she wags, then she
     /// settles back to sleep. Counts each wake, so each one starts its own wag.
@@ -109,8 +110,9 @@ struct RoomCanvas: View {
 
     // MARK: - Pieces
 
-    /// The window follows the weather (RD-01.4). It's a drawing, not a control, but VoiceOver
-    /// reads the weather it shows, so the room tells everyone the same thing.
+    /// The window follows the weather (RD-01.4), and VoiceOver reads the weather it shows, so the
+    /// room tells everyone the same thing. While it shows weather, a tap opens today's weather
+    /// with Apple Weather's credit (D32, N10).
     private var window: some View {
         let window = content.window
         return ZStack {
@@ -119,14 +121,9 @@ struct RoomCanvas: View {
                 .transition(.opacity)
         }
         .animation(.easeInOut(duration: 0.4), value: window)
+        .roomWindowButton(window, open: openWindow)
         .roomFrame(layout.rect(plan.window))
-        .allowsHitTesting(false)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(window.accessibilityLabel ?? "")
-        .accessibilityAddTraits(.isImage)
-        .accessibilityIdentifier("home.window")
         .accessibilitySortPriority(Double(RoomControl.allCases.count) + 0.5)
-        .accessibilityHidden(window.accessibilityLabel == nil)
     }
 
     /// Maya asleep on the rug with her z's (RD-12). Decoration only: hidden from VoiceOver, and
@@ -387,6 +384,44 @@ struct RoomCanvas: View {
             .accessibilityIdentifier(control.identifier)
             .accessibilitySortPriority(control.sortPriority)
             .homeTourFocus(control)
+        }
+    }
+}
+
+extension View {
+    /// Home's window in any layout (N10): a button that opens the weather sheet when `open` is
+    /// set, otherwise a drawing that VoiceOver reads as an image. The plain window says nothing.
+    func roomWindowButton(_ window: RoomWindow, open: OpenRoomWindowAction?) -> some View {
+        modifier(RoomWindowButton(window: window, open: open))
+    }
+}
+
+private struct RoomWindowButton: ViewModifier {
+    let window: RoomWindow
+    let open: OpenRoomWindowAction?
+
+    func body(content: Content) -> some View {
+        if let open {
+            Button {
+                open()
+            } label: {
+                content.contentShape(Rectangle())
+            }
+            .buttonStyle(RoomControlButtonStyle())
+            .hoverEffect(.highlight)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(window.accessibilityLabel ?? "")
+            .accessibilityHint(WeatherAboutText.windowHint)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityIdentifier("home.window")
+        } else {
+            content
+                .allowsHitTesting(false)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(window.accessibilityLabel ?? "")
+                .accessibilityAddTraits(.isImage)
+                .accessibilityIdentifier("home.window")
+                .accessibilityHidden(window.accessibilityLabel == nil)
         }
     }
 }

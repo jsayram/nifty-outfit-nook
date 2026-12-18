@@ -9,10 +9,13 @@ import SwiftUI
 struct WeatherRow: View {
     @Binding var choice: WeatherChoice
     let reading: WeatherReading
+    var isSample = false
+    /// Apple Weather's credit, for the sheet's note on where the weather comes from (D32).
+    var credit: WeatherCredit?
 
     @State private var isChoosing = false
 
-    private var content: WeatherRowContent { WeatherRowContent(choice: choice, reading: reading) }
+    private var content: WeatherRowContent { WeatherRowContent(choice: choice, reading: reading, isSample: isSample) }
 
     var body: some View {
         Button {
@@ -40,7 +43,13 @@ struct WeatherRow: View {
                 comment: "Weather sheet: the choice doesn't stick"),
             detents: [.medium, .large]
         ) {
-            WeatherChoiceList(choice: $choice, content: content) { isChoosing = false }
+            VStack(alignment: .leading, spacing: NookSpacing.medium) {
+                WeatherChoiceList(choice: $choice, content: content) { isChoosing = false }
+                // Where the weather comes from (D32, N10). The forecast in words is in the first
+                // choice already.
+                WeatherAbout(snapshot: reading.snapshot, showsForecast: false, isSample: isSample, credit: credit)
+                    .padding(.horizontal, NookSpacing.medium)
+            }
         }
     }
 }

@@ -52,6 +52,25 @@ class AccessibilityAuditTests: XCTestCase {
         try audit("Home's tour", in: toured)
     }
 
+    /// The weather sheet Home's window opens (N10, D32), with sample weather.
+    ///
+    /// Audited at its full height. At the medium height Xcode 27.1's audit on the iOS 27.0 runtime
+    /// reports every line of a sheet as clipped, the Laundry sheet included, though the words are
+    /// whole on screen (checked 18 December 2026).
+    @MainActor
+    func testTodaysWeather() throws {
+        let app = launch(UITestLaunch.standard + ["-fixtures", "demo:weather=rain"])
+        let forecast = element("weather.about.forecast", in: app)
+        open("home.window", showing: forecast, in: app)
+        // Drag the sheet up by its title, which sits above the part that scrolls.
+        let title = app.staticTexts["Today’s weather"].firstMatch
+        let start = title.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        start.press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.05)))
+        XCTAssertTrue(
+            waitUntilTrue(timeout: Self.wait) { title.frame.minY < app.frame.height * 0.25 }, "Sheet stayed short")
+        try audit("Today's weather", in: app)
+    }
+
     /// Closet, a piece, Suitcases, a suitcase, Laundry, and Add a piece and its form.
     @MainActor
     func testClosetAndItsScreens() throws {

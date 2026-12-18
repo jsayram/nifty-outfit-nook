@@ -103,9 +103,31 @@ final class WeatherTests: XCTestCase {
         Screenshots.save(app, as: "weather-privacy-city")
 
         app.goBack(from: "Privacy and terms", to: "Home", timeout: Self.wait)
-        XCTAssertTrue(app.descendants(matching: .any)["Window: Snow"].waitUntilExists(timeout: Self.wait))
+        let window = app.buttons["home.window"]
+        XCTAssertTrue(window.waitUntilExists(timeout: Self.wait))
+        XCTAssertEqual(window.label, "Window: Snow")
+        // N10 (D32): the credit is off the rug. The window opens today's weather with the credit
+        // right under it (debug builds show it for the sample weather, so it can be seen).
+        XCTAssertFalse(element("weather.credit", in: app).exists)
+        window.tapUntil(element("weather.about.forecast", in: app), appears: Self.wait)
         XCTAssertTrue(element("weather.credit", in: app).waitUntilExists(timeout: Self.wait))
         Screenshots.save(app, as: "weather-home-snow-credit")
+    }
+
+    /// N10 (D32): with Live weather off, the window still shows the sample weather. Its sheet says
+    /// it's a sample, shows no credit, and Weather settings opens Privacy and terms.
+    @MainActor
+    func testTheWindowSaysSampleWeatherIsASample() {
+        let app = launch(weather: "rain")
+        let window = app.buttons["home.window"]
+        XCTAssertTrue(window.waitUntilExists(timeout: Self.wait))
+        window.tapUntil(element("weather.about.forecast", in: app), appears: Self.wait)
+        XCTAssertTrue(element("weather.about.forecast", in: app).label.contains("rain"))
+        let source = element("weather.about.source", in: app)
+        XCTAssertTrue(source.label.contains("sample weather, not a forecast"), source.label)
+        XCTAssertFalse(element("weather.credit", in: app).exists)
+        app.buttons["weather.about.settings"].tapUntil(app.navigationBars["Privacy and terms"], appears: Self.wait)
+        XCTAssertTrue(element("privacy.weather.sample", in: app).waitUntilExists(timeout: Self.wait))
     }
 
     @MainActor

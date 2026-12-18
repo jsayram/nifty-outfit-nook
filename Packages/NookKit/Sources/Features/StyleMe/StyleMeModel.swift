@@ -25,6 +25,8 @@ final class StyleMeModel {
     private(set) var weather: WeatherReading = .loading
     /// Apple Weather's credit, shown under the Weather row while its forecast is in use (Phase 29).
     private(set) var weatherCredit: WeatherCredit?
+    /// The weather is a sample, not a forecast (`NookServices.usesSampleWeather`), so the row says so (N10).
+    private(set) var usesSampleWeather = false
     /// Her usual fit from Profile, for the Comfort line (LR-18).
     private(set) var usualFit: Comfort?
     /// True once the draft has been set up from her preferences, so a reload keeps her choices.
@@ -67,6 +69,7 @@ final class StyleMeModel {
         let weather = await reading
         guard loads.isCurrent(load) else { return }
         self.weather = weather
+        usesSampleWeather = services.usesSampleWeather
         let credit = weather.snapshot == nil ? nil : await services.weather.attribution()
         guard loads.isCurrent(load) else { return }
         weatherCredit = credit

@@ -19,6 +19,8 @@ nonisolated enum WeatherReading: Hashable, Sendable {
 nonisolated struct WeatherRowContent: Hashable, Sendable {
     var choice: WeatherChoice
     var reading: WeatherReading
+    /// The weather is a sample, not a forecast, so the line under the row says so (N10).
+    var isSample = false
     var locale: Locale = .current
 
     /// The value at the end of the row. `nil` while the weather loads; the row then shows
@@ -49,6 +51,11 @@ nonisolated struct WeatherRowContent: Hashable, Sendable {
                 return String(
                     localized: "The weather can’t be read right now, so your looks won’t use it.", bundle: .module,
                     comment: "Under the Weather row when the weather can't be read")
+            }
+            if isSample, reading != .loading {
+                return String(
+                    localized: "This is sample weather for now, not a forecast.", bundle: .module,
+                    comment: "Under the Weather row when the weather is made up in this build")
             }
             return String(
                 localized: "Your looks are picked for today’s weather.", bundle: .module,

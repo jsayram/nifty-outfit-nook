@@ -44,6 +44,17 @@ struct WeatherRowContentTests {
         #expect(content.todayDetail == "Can’t be read right now")
     }
 
+    /// N10: sample weather is never offered as today's forecast.
+    @Test func sampleWeatherSaysItIsASample() {
+        let content = WeatherRowContent(
+            choice: .useToday, reading: .loaded(snapshot(.rain, 14.5)), isSample: true, locale: us)
+        #expect(content.value == "58° and rain")
+        #expect(content.explanation == "This is sample weather for now, not a forecast.")
+        #expect(!content.explanation.contains("today"))
+        let unavailable = WeatherRowContent(choice: .useToday, reading: .unavailable, isSample: true, locale: us)
+        #expect(unavailable.explanation == "The weather can’t be read right now, so your looks won’t use it.")
+    }
+
     @Test func loadingShowsAPlaceholder() {
         let content = WeatherRowContent(choice: .useToday, reading: .loading, locale: us)
         #expect(content.value == nil)

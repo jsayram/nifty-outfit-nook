@@ -57,7 +57,9 @@ struct WeatherPrivacyGroup: View {
                     SettingsNote(WeatherText.needsPlace)
                         .accessibilityIdentifier("privacy.weather.needsPlace")
                 }
-            } else {
+            } else if !weather.isSample {
+                // With sample weather, Home and Style Me still show the sample while this is off,
+                // so only the sample note below is true then (N10).
                 SettingsNote(WeatherText.off)
                     .accessibilityIdentifier("privacy.weather.off")
             }
@@ -191,7 +193,7 @@ nonisolated enum WeatherText {
     static var sample: String {
         String(
             localized:
-                "Live weather isn’t switched on in this test build. The weather you see is a sample, and nothing is sent.",
+                "The app can’t get real forecasts yet, so the weather on Home and in Style Me is a sample. Nothing is sent.",
             bundle: .module, comment: "Weather settings: the weather is made up in this build")
     }
     static var removeCity: String {
