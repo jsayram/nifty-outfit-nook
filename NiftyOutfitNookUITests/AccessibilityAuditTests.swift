@@ -172,12 +172,13 @@ class AccessibilityAuditTests: XCTestCase {
     }
 
     /// Backups (Phase 21b). It's on Profile only for her own closet, so this starts with the empty
-    /// closet from onboarding, as `BackupsTests` does.
+    /// closet from onboarding, as `BackupsTests` does. Then Export a copy, stuck (N11): the note
+    /// and Try again, with `-fake-stuck-export` holding the export.
     @MainActor
     func testBackups() throws {
         let app = launch(
-            ["-onboarding", "reset", "-tour", "off", "-fixtures", "demo"] + UITestLaunch.animationsOff
-                + UITestLaunch.fakeBackend)
+            ["-onboarding", "reset", "-tour", "off", "-fixtures", "demo", "-fake-stuck-export", "2"]
+                + UITestLaunch.animationsOff + UITestLaunch.fakeBackend)
         open("welcome.getStarted", showing: app.navigationBars["Your name"], in: app)
         open("onboarding.skip", showing: app.navigationBars["Your closet stays here"], in: app)
         open("onboarding.continue", showing: app.navigationBars["How you like clothes to fit"], in: app)
@@ -189,6 +190,9 @@ class AccessibilityAuditTests: XCTestCase {
         open("home.profile", showing: app.navigationBars["Profile"], in: app)
         open("profile.backups", showing: app.buttons["backups.export"], in: app)
         try audit("Backups", in: app)
+        open("backups.export", showing: app.buttons["backups.exportButton"], in: app)
+        open("backups.exportButton", showing: app.buttons["backups.tryAgain"], in: app)
+        try audit("Export a copy: stuck", in: app)
     }
 
     /// Delete my account (Phase 24c), signed in with a subscription that still bills.

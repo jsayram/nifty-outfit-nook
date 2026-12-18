@@ -106,6 +106,20 @@ nonisolated enum BackupsText {
         String(localized: "Making your copy…", bundle: .module, comment: "Export a copy: while the file is written")
     }
 
+    static var exportSlow: String {
+        String(
+            localized:
+                "This is taking longer than it should, and the screen to save your copy hasn’t opened. Nothing in your closet changed. You can wait or try again.",
+            bundle: .module, comment: "Export a copy: the copy or the save screen is stuck")
+    }
+
+    static var tryAgain: String {
+        String(
+            localized: "Try again", bundle: .module,
+            comment: "Export a copy: gives up on a stuck export and starts over"
+        )
+    }
+
     static func exported(_ name: String) -> String {
         String(
             localized:

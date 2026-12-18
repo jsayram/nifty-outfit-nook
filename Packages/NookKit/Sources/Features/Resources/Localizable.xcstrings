@@ -8450,6 +8450,17 @@
     "This is taking a break. Everything else works as usual." : {
       "comment" : "Cloud limit: a cloud feature is switched off on the server"
     },
+    "This is taking longer than it should, and the screen to save your copy hasn’t opened. Nothing in your closet changed. You can wait or try again." : {
+      "comment" : "Export a copy: the copy or the save screen is stuck",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is taking longer than it should, and the screen to save your copy hasn’t opened. Nothing in your closet changed. You can wait or try again."
+          }
+        }
+      }
+    },
     "This is taking longer than usual. You can wait or cancel." : {
       "comment" : "Cloud action still running after ten seconds, said aloud and shown"
     },

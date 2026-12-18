@@ -13,10 +13,32 @@ final class BackupsTests: XCTestCase {
 
     @MainActor
     func testExportReachesTheFilesSheet() {
+        let app = openExport()
+
+        // The encrypted file is written, and the system's Files sheet opens to save it.
+        app.buttons["backups.exportButton"].tapUntil(app.buttons["Save"], appears: Self.wait)
+    }
+
+    /// N11: an export that never ends (seen once on a very busy Mac) says so after a while and
+    /// offers Try again, which opens the Files sheet. `-fake-stuck-export 2` holds the first
+    /// export forever and shows the note after 2 seconds.
+    @MainActor
+    func testAStuckExportSaysSoAndTryAgainOpensTheFilesSheet() {
+        let app = openExport(["-fake-stuck-export", "2"])
+        let stuck = element("backups.slow", in: app)
+        app.buttons["backups.exportButton"].tapUntil(stuck, appears: Self.wait)
+        XCTAssertTrue(element("backups.working", in: app).exists, "The export stopped showing it's still working")
+        app.buttons["backups.tryAgain"].tapUntil(app.buttons["Save"], appears: Self.wait)
+    }
+
+    /// Onboarding with the empty closet, then Profile, Backups and Export a copy, up to its
+    /// generated passphrase.
+    @MainActor
+    private func openExport(_ arguments: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments =
             ["-onboarding", "reset", "-tour", "off", "-fixtures", "demo"] + UITestLaunch.animationsOff
-            + UITestLaunch.fakeBackend
+            + UITestLaunch.fakeBackend + arguments
         app.launch()
         app.buttons["welcome.getStarted"].tapUntil(app.navigationBars["Your name"], appears: Self.wait)
         app.buttons["onboarding.skip"].tapUntil(app.navigationBars["Your closet stays here"], appears: Self.wait)
@@ -35,9 +57,7 @@ final class BackupsTests: XCTestCase {
         app.buttons["backups.export"].tapUntil(element("backups.passphrase", in: app), appears: Self.wait)
         let passphrase = element("backups.passphrase", in: app).label
         XCTAssertEqual(passphrase.count, 29, "A generated passphrase is six groups of four")
-
-        // The encrypted file is written, and the system's Files sheet opens to save it.
-        app.buttons["backups.exportButton"].tapUntil(app.buttons["Save"], appears: Self.wait)
+        return app
     }
 
     @MainActor

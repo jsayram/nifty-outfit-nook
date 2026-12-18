@@ -121,6 +121,118 @@ struct BackupsModelTests {
         #expect(await model.undoRestore())
         #expect(model.needsReload)
     }
+
+    // MARK: A stuck export (N11)
+
+    /// Up to 30 seconds: the whole test run shares the main actor on a busy runner.
+    private func eventually(_ condition: @MainActor () -> Bool) async -> Bool {
+        for _ in 0..<3000 {
+            if condition() { return true }
+            try? await Task.sleep(for: .milliseconds(10))
+        }
+        return condition()
+    }
+
+    /// The first export never ends, as one did on a very busy Mac. After `slowAfter` the sheet
+    /// says so and offers Try again, which exports again and reaches the save sheet. The stuck
+    /// one's file is deleted when it finally ends, and nothing in her closet changes.
+    @Test func aStuckExportSaysSoAndTryAgainReachesTheSaveSheet() async {
+        let service = ScriptedBackups(stalledExports: 1)
+        let clock = ManualClock()
+        let model = BackupsModel(service: service, clock: clock)
+        await model.load()
+        model.startExport()
+        let first = Task { await model.export() }
+        await clock.waitForSleepers(1)
+        #expect(await eventually { model.step == .exporting })
+        let limit = BackupsModel.slowAfter(estimatedBytes: 112_000_000)
+        clock.advance(by: limit - .seconds(1))
+        #expect(!model.exportIsSlow)
+        clock.advance(by: .seconds(1))
+        #expect(await eventually { model.exportIsSlow })
+        #expect(model.step == .exporting, "the work carries on while she decides")
+
+        await model.tryAgain()
+        guard case .saving(let file) = model.step else {
+            Issue.record("expected the save sheet, got \(model.step)")
+            return
+        }
+        #expect(!model.exportIsSlow)
+        #expect(await service.exportedWith == ["TEST-PASS-PHRA-SE12-3456-7890", "TEST-PASS-PHRA-SE12-3456-7890"])
+
+        // The first export ends at last: ignored, and its file deleted.
+        await service.releaseStalledExports()
+        await first.value
+        #expect(model.step == .saving(file))
+        #expect(await service.discardedNames == ["Copy 1.nookbackup"])
+        #expect(await service.restoredModes.isEmpty, "exporting never changes her closet")
+    }
+
+    /// The copy is made but Apple's save sheet doesn't open: the same note and Try again. Once
+    /// the save sheet is up, she can take as long as she likes.
+    @Test func aSaveSheetThatDoesntOpenSaysSo() async {
+        for isUp in [false, true] {
+            let service = ScriptedBackups()
+            let clock = ManualClock()
+            let model = BackupsModel(service: service, clock: clock)
+            model.saveSheetIsUp = { isUp }
+            model.startExport()
+            await model.export()
+            guard case .saving(let file) = model.step else {
+                Issue.record("expected the save sheet, got \(model.step)")
+                return
+            }
+            await clock.waitForSleepers(1)
+            clock.advance(by: BackupsModel.slowAfter(estimatedBytes: 0))
+            if isUp {
+                // The timer has ended without a note: no one is left asleep on the clock.
+                #expect(await eventually { clock.sleeperCount == 0 })
+                #expect(!model.exportIsSlow)
+                continue
+            }
+            #expect(await eventually { model.exportIsSlow })
+            await model.tryAgain()
+            #expect(await service.discardedNames == ["Copy 1.nookbackup"], "the unsaved copy goes")
+            #expect(model.step == .saving(BackupFile(url: ScriptedBackups.exportURL(2), bytes: 1_000)))
+            // A late callback from the first save sheet changes nothing.
+            await model.saved(file, as: nil)
+            #expect(model.step == .saving(BackupFile(url: ScriptedBackups.exportURL(2), bytes: 1_000)))
+        }
+    }
+
+    /// Her own passphrase is used once, so Try again asks for it again.
+    @Test func tryAgainWithHerOwnPassphraseAsksForItAgain() async {
+        let service = ScriptedBackups(stalledExports: 1)
+        let model = BackupsModel(service: service, clock: ManualClock())
+        model.startExport()
+        model.passphraseKind = .own
+        model.ownPassphrase = "long enough to use"
+        model.ownConfirmation = "long enough to use"
+        let first = Task { await model.export() }
+        #expect(await eventually { model.step == .exporting })
+        #expect(model.ownPassphrase.isEmpty && model.ownConfirmation.isEmpty)
+        await model.tryAgain()
+        #expect(model.step == .passphrase)
+        #expect(await service.exportedWith == ["long enough to use"])
+        await service.releaseStalledExports()
+        await first.value
+        #expect(model.step == .passphrase)
+        #expect(await service.discardedNames == ["Copy 1.nookbackup"])
+    }
+
+    /// She closes the sheet while it's still making the copy: the copy is deleted when it ends.
+    @Test func closingTheSheetMidExportDeletesTheLateCopy() async {
+        let service = ScriptedBackups(stalledExports: 1)
+        let model = BackupsModel(service: service, clock: ManualClock())
+        model.startExport()
+        let first = Task { await model.export() }
+        #expect(await eventually { model.step == .exporting })
+        await model.closed()
+        await service.releaseStalledExports()
+        await first.value
+        #expect(model.step == .passphrase && model.flow == nil)
+        #expect(await service.discardedNames == ["Copy 1.nookbackup"])
+    }
 }
 
 /// A backup service that answers from a script and records what it was asked.
@@ -130,10 +242,26 @@ actor ScriptedBackups: BackupService {
     private(set) var discarded = 0
     private(set) var discardedChecks = 0
     private(set) var restoredModes: [RestoreMode] = []
+    /// The files `discard` was given, by name.
+    private(set) var discardedNames: [String] = []
     let checkFails: BackupError?
+    /// How many exports, the first first, wait for `releaseStalledExports` before they end.
+    private var stalledExports: Int
+    private var stalled: [CheckedContinuation<Void, Never>] = []
 
-    init(checkFails: BackupError? = nil) {
+    init(checkFails: BackupError? = nil, stalledExports: Int = 0) {
         self.checkFails = checkFails
+        self.stalledExports = stalledExports
+    }
+
+    /// The first export is "Copy 1", the second "Copy 2", and so on.
+    static func exportURL(_ number: Int) -> URL {
+        URL(filePath: "/tmp/Export/\(number)/Copy \(number).nookbackup")
+    }
+
+    func releaseStalledExports() {
+        for continuation in stalled { continuation.resume() }
+        stalled = []
     }
 
     static let preview = BackupPreview(
@@ -152,10 +280,18 @@ actor ScriptedBackups: BackupService {
 
     func export(passphrase: String) async throws(BackupError) -> BackupFile {
         exportedWith.append(passphrase)
-        return BackupFile(url: URL(filePath: "/tmp/Export/x/Nifty Outfit Nook 2026-10-14.nookbackup"), bytes: 1_000)
+        let number = exportedWith.count
+        if stalledExports > 0 {
+            stalledExports -= 1
+            await withCheckedContinuation { stalled.append($0) }
+        }
+        return BackupFile(url: Self.exportURL(number), bytes: 1_000)
     }
 
-    func discard(_ file: BackupFile) async { discarded += 1 }
+    func discard(_ file: BackupFile) async {
+        discarded += 1
+        discardedNames.append(file.url.lastPathComponent)
+    }
 
     func check(_ url: URL, passphrase: String) async throws(BackupError) -> BackupPreview {
         if let checkFails { throw checkFails }
