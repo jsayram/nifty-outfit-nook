@@ -20,7 +20,7 @@ struct StylingAccessActions {
 ///    ended or refunded, with when it ends or renews.
 /// 2. When she has no access: the offer from the App Store (the free month only if this Apple
 ///    Account can still have it), the day of the first charge, how to cancel, and Subscribe.
-/// 3. What's included, with the allowances, and what's always free.
+/// 3. What's included, with the allowances (and what's left of them, D2), and what's always free.
 /// 4. Restore purchases, Manage subscription, Terms of use and Privacy policy.
 ///
 /// 30b: the complimentary unlock first when she has it, her picture credits next to the try-on
@@ -171,14 +171,16 @@ struct StylingAccessPage: View {
     private var included: some View {
         SettingsGroup(header: StylingAccessText.includedHeader, identifier: "access.included") {
             SettingsInfoRow(
-                title: StylingAccessText.styleMe, detail: StylingAccessText.styleMeAllowance(allowances.styleMePerDay),
+                title: StylingAccessText.styleMe,
+                detail: included(StylingAccessText.styleMeAllowance(allowances.styleMePerDay), .styleFull),
                 systemImage: "sparkles")
             SettingsInfoRow(
                 title: StylingAccessText.swapsAndQuestions,
-                detail: StylingAccessText.swapsAllowance(allowances.swapsAndQuestionsPerDay),
+                detail: included(StylingAccessText.swapsAllowance(allowances.swapsAndQuestionsPerDay), .styleQuick),
                 systemImage: "arrow.left.arrow.right")
             SettingsInfoRow(
-                title: StylingAccessText.tryOn, detail: StylingAccessText.tryOnAllowance(allowances.tryOnPerMonth),
+                title: StylingAccessText.tryOn,
+                detail: included(StylingAccessText.tryOnAllowance(allowances.tryOnPerMonth), .tryOn),
                 systemImage: "camera")
             if model.showsCredits, let credits = model.credits {
                 SettingsInfoRow(
@@ -189,6 +191,11 @@ struct StylingAccessPage: View {
             }
             SettingsNote(StylingAccessText.notUnlimited)
         }
+    }
+
+    /// D2: an allowance, and on a second line what's left of it while she has styling access.
+    private func included(_ allowance: String, _ category: UsageCategory) -> String {
+        [allowance, model.left(category)].compactMap(\.self).joined(separator: "\n")
     }
 
     private var links: some View {

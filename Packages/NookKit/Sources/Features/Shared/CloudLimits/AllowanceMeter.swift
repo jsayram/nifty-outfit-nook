@@ -3,7 +3,8 @@ import SwiftUI
 
 /// How much of one cloud allowance is left today, and when more comes back (Phase 24b, PRD 11.6:
 /// "display category-specific remaining allowance and reset"). Made for the stylist (27a) and
-/// try-on (33a) screens; the debug limits screen shows it until then.
+/// try-on (33a) screens; the debug limits screen shows it until then. Styling access says the same
+/// in words, with `summary`.
 public struct AllowanceMeter: View {
     let allowance: UsageAllowance
     let paused: Bool
@@ -31,8 +32,11 @@ public struct AllowanceMeter: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: CloudLimitText.name(allowance.category)))
-        .accessibilityValue(Text(verbatim: remainingText + ". " + detailText))
+        .accessibilityValue(Text(verbatim: summary))
     }
+
+    /// The meter in words, for a row: "7 of 10 left today. One more comes back ...".
+    var summary: String { remainingText + ". " + detailText }
 
     private var remainingText: String {
         let left = allowance.remainingToday

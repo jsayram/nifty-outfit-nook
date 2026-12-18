@@ -11,6 +11,7 @@ struct PassphraseField: View {
     var submit: () -> Void = {}
 
     @Environment(\.closetIsStillImage) private var isStillImage
+    @FocusState private var isFocused: Bool
     @ScaledMetric(relativeTo: .body) private var minHeight: CGFloat = 48
 
     var body: some View {
@@ -23,6 +24,9 @@ struct PassphraseField: View {
                     .fill(Color.nook.tintStrong)
                     .softShadow(.drop, in: NookRadius.shape(NookRadius.button))
             }
+            // The whole field takes the tap, not only its line of text, as in `EditorTextField`.
+            .contentShape(NookRadius.shape(NookRadius.button))
+            .onTapGesture { isFocused = true }
     }
 
     @ViewBuilder private var field: some View {
@@ -34,7 +38,10 @@ struct PassphraseField: View {
             SecureField(title, text: $text)
                 .textContentType(isNew ? .newPassword : .password)
                 .nookTextStyle(.body)
+                .focused($isFocused)
                 .onSubmit(submit)
+                // The prompt isn't a name: without this VoiceOver has none for the field (N8).
+                .accessibilityLabel(Text(title))
                 .accessibilityIdentifier(identifier)
         }
     }

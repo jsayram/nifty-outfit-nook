@@ -15,6 +15,7 @@ import UIKit
 /// - Not subscribed, with the free month (light) and at AX5.
 /// - In the free month (dark).
 /// - A billing grace period, and an ended subscription with the price-only offer.
+/// - What's left of the allowances (D2), in the free month.
 /// - 30b: complimentary access with a renewing subscription, picture credits and the packs.
 @MainActor
 @Suite(.heavyMainActorWork)
@@ -71,6 +72,18 @@ struct StylingAccessSnapshotTests {
         assertSnapshot(StylingAccessPage(model: model), named: "complimentary-credits-packs")
     }
 
+    /// D2: what's left today and when more comes back, once the server has said.
+    @Test func whatIsLeft() {
+        let model = StylingAccessModel(now: { TestTime.now })
+        let status = SubscriptionStatus(
+            state: .trial, productID: product, expiresAt: TestTime.day(20), willAutoRenew: true,
+            checkedAt: TestTime.now)
+        model.show(status: status, offer: nil, usage: .sampleLeft)
+        assertSnapshot(StylingAccessPage(model: model), named: "what-is-left")
+        assertSnapshot(
+            StylingAccessPage(model: model), dynamicTypeSize: .accessibility5, named: "what-is-left-ax5")
+    }
+
     // MARK: Drawing
 
     private func assertSnapshot(
@@ -117,4 +130,17 @@ struct StylingAccessSnapshotTests {
             column: column
         )
     }
+}
+
+extension CloudUsage {
+    /// Three Style Me looks used today and every swap, with no pictures counted.
+    fileprivate static let sampleLeft = CloudUsage(
+        allowances: [
+            UsageAllowance(
+                category: .styleFull, usedToday: 3, limitToday: 10, usedThisMonth: 12, limitThisMonth: 300,
+                resetsAt: TestTime.now.addingTimeInterval(2 * 3600)),
+            UsageAllowance(
+                category: .styleQuick, usedToday: 40, limitToday: 40, usedThisMonth: 90, limitThisMonth: 1200,
+                resetsAt: TestTime.now.addingTimeInterval(3600)),
+        ], paused: [])
 }

@@ -30,9 +30,9 @@ Apple requires its mark and a legal link wherever its data shows. `WeatherCredit
 
 ## Turning on WeatherKit (Jose)
 
-1. Apple Developer, Certificates, Identifiers and Profiles, Identifiers, `com.jsayram.niftyoutfitnook`: tick **WeatherKit** under Capabilities, save. (Also in the App Services tab, it can take up to 30 minutes to be ready.)
+1. Apple Developer, Certificates, Identifiers and Profiles, Identifiers, `com.jsayram.niftyoutfitnook`: tick **WeatherKit** in **both** the **Capabilities** tab and the **App Services** tab, then save. Apple requires both ([Apple's steps](https://developer.apple.com/help/account/services/weatherkit/)). It can take a while before the service answers.
 2. Set `NOOK_WEATHERKIT = YES` in `Configs/Secrets.xcconfig` (ignored by git, so it applies to builds from your Mac), or in `Configs/Base.xcconfig` once you're sure. That one setting does two things: it signs the app with `Configs/NiftyOutfit-WeatherKit.entitlements` (which adds `com.apple.developer.weatherkit`) and it tells the app to use WeatherKit (`NookWeatherKitEnabled` in Info.plist).
-3. In Xcode, Signing & Capabilities should now show WeatherKit. If signing fails with an entitlement error, step 1 isn't finished.
+3. In Xcode, Signing & Capabilities should now show WeatherKit. If signing fails with an entitlement error, the Capabilities tick in step 1 is missing. If it signs but the weather stays unavailable, check the App Services tick.
 4. Build to a device and run the device checklist below.
 
 Never crashes or shows an error when it's off: with `NOOK_WEATHERKIT = NO` (the default) no WeatherKit call is made. With it on but the service refusing (no capability yet, no network, over the limit), every failure is the same quiet "unavailable".

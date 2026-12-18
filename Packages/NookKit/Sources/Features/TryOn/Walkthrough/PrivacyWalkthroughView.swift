@@ -59,6 +59,14 @@ struct PrivacyWalkthroughView: View {
         .task {
             // A still image (the snapshot tests) shows the beat it was given and plays nothing.
             if isStatic { return }
+            #if DEBUG
+                // `-hold walkthrough`: it stays on its last picture, the one with words in it (the
+                // accessibility audit).
+                if DebugFaults.current.holds.contains("walkthrough") {
+                    model.hold(on: .faceBack)
+                    return
+                }
+            #endif
             let completed = await model.play()
             if !Task.isCancelled, completed { finished(true) }
         }
