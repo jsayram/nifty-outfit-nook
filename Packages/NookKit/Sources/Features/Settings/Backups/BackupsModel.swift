@@ -63,8 +63,21 @@ final class BackupsModel {
     /// Set by the screen from its services before it loads.
     @ObservationIgnored var service: (any BackupService)?
 
-    init(service: (any BackupService)? = nil) {
+    /// Export is taking far longer than it should: the copy isn't made, or it is and Apple's save
+    /// sheet hasn't opened (N11). The work carries on; the sheet says so and offers Try again.
+    private(set) var exportIsSlow = false
+    /// Whether Apple's save sheet is on screen now. The export sheet sets it; UIKit knows.
+    @ObservationIgnored var saveSheetIsUp: @MainActor () -> Bool = { false }
+    /// Counts exports, so one she gave up on (Try again, or she closed the sheet) is ignored and
+    /// its file deleted when it finally ends.
+    @ObservationIgnored private var exportAttempt = 0
+    @ObservationIgnored private var slowTimer: Task<Void, Never>?
+    @ObservationIgnored private let clock: any Clock<Duration>
+
+    /// - Parameter clock: what `slowAfter` is counted on. A test passes one it advances by hand.
+    init(service: (any BackupService)? = nil, clock: any Clock<Duration> = ContinuousClock()) {
         self.service = service
+        self.clock = clock
     }
 
     // MARK: Loading
@@ -109,24 +122,92 @@ final class BackupsModel {
     func export() async {
         guard let service, canExport else { return }
         let passphrase = passphraseKind == .generated ? generated : ownPassphrase
-        step = .exporting
-        do {
-            step = .saving(try await service.export(passphrase: passphrase))
-        } catch {
-            step = .failed(error)
-        }
+        // Her own passphrase is used once: out of the fields before the work starts, so a Try
+        // again or a late end can't leave it behind.
         ownPassphrase = ""
         ownConfirmation = ""
+        exportAttempt += 1
+        let attempt = exportAttempt
+        step = .exporting
+        watchForSlowExport(attempt)
+        do {
+            #if DEBUG
+                await DebugStuckExport.stallIfAsked()
+            #endif
+            let file = try await service.export(passphrase: passphrase)
+            guard attempt == exportAttempt else {
+                await service.discard(file)
+                return
+            }
+            step = .saving(file)
+        } catch {
+            guard attempt == exportAttempt else { return }
+            endSlowWatch()
+            step = .failed(error)
+        }
+    }
+
+    /// How long Export may take, from the tap until Apple's save sheet is up, before the sheet
+    /// says it's stuck. An empty closet takes a second or two; a big one takes longer to write.
+    static func slowAfter(estimatedBytes: Int64) -> Duration {
+        .seconds(30) + .seconds(Double(max(estimatedBytes, 0)) / 20_000_000)
+    }
+
+    private var slowAfter: Duration {
+        #if DEBUG
+            if let seconds = DebugStuckExport.slowAfter { return .seconds(seconds) }
+        #endif
+        return Self.slowAfter(estimatedBytes: summary?.estimatedBytes ?? 0)
+    }
+
+    private func watchForSlowExport(_ attempt: Int) {
+        endSlowWatch()
+        let wait = slowAfter
+        let clock = clock
+        slowTimer = Task { [weak self] in
+            guard (try? await clock.sleep(for: wait)) != nil, let self, attempt == self.exportAttempt else { return }
+            switch self.step {
+            case .exporting: self.exportIsSlow = true
+            case .saving: self.exportIsSlow = !self.saveSheetIsUp()
+            default: break
+            }
+        }
+    }
+
+    private func endSlowWatch() {
+        slowTimer?.cancel()
+        slowTimer = nil
+        exportIsSlow = false
+    }
+
+    /// Gives up on an export that's stuck and starts again. The one she gave up on is ignored,
+    /// and its file deleted, whenever it ends. Exporting only reads her closet.
+    func tryAgain() async {
+        exportAttempt += 1
+        endSlowWatch()
+        if case .saving(let file) = step { await service?.discard(file) }
+        if canExport {
+            await export()
+        } else {
+            // Her own passphrase went with the first try: she types it again.
+            step = .passphrase
+        }
     }
 
     /// The Files sheet closed: saved, or cancelled. The temporary file goes either way.
     func saved(_ file: BackupFile, as name: String?) async {
-        await service?.discard(file)
+        // A save sheet from an export she already gave up on changes nothing.
+        guard case .saving(let current) = step, current == file else {
+            await service?.discard(file)
+            return
+        }
+        endSlowWatch()
         if let name {
             step = .exported(name: name)
         } else {
             step = .passphrase
         }
+        await service?.discard(file)
     }
 
     // MARK: Check and Restore
@@ -199,6 +280,9 @@ final class BackupsModel {
 
     /// The sheet closed. A checked copy that wasn't restored is thrown away.
     func closed() async {
+        // An export still running is ignored, and its file deleted, when it ends.
+        exportAttempt += 1
+        endSlowWatch()
         if case .preview = step { await service?.discardChecked() }
         if case .saving(let file) = step { await service?.discard(file) }
         flow = nil

@@ -11,6 +11,7 @@ struct BackupFlowSheet: View {
     @State private var isAskingReplace = false
     @State private var toast: NookToastMessage?
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.closetIsStillImage) private var isStillImage
 
     static func title(_ flow: BackupsModel.Flow) -> String {
         switch flow {
@@ -27,6 +28,13 @@ struct BackupFlowSheet: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         // The passphrase and her counts stay out of the app switcher's snapshot.
         .hiddenWhenInactive()
+        .background {
+            // A still image can't draw a UIKit view; it would show a placeholder.
+            if !isStillImage {
+                SaveSheetReader(model: model)
+                    .accessibilityHidden(true)
+            }
+        }
         .fileMover(
             isPresented: Binding(get: { savingFile != nil }, set: { _ in }), file: savingFile?.url,
             onCompletion: { result in
@@ -55,7 +63,9 @@ struct BackupFlowSheet: View {
     @ViewBuilder private var content: some View {
         switch model.step {
         case .passphrase: exportForm
-        case .exporting, .saving: working(BackupsText.exporting)
+        case .exporting, .saving:
+            working(BackupsText.exporting)
+            if model.exportIsSlow { slowExport }
         case .exported(let name):
             message(BackupsText.exported(name), systemImage: "checkmark.circle")
             if model.offersCheck {
@@ -123,6 +133,20 @@ struct BackupFlowSheet: View {
         }
         .disabled(!model.canExport)
         .accessibilityIdentifier("backups.exportButton")
+    }
+
+    /// Export is stuck (N11): the copy isn't made, or Apple's save sheet hasn't opened. It may
+    /// still finish; Try again gives up on it and starts over.
+    @ViewBuilder private var slowExport: some View {
+        NookBanner(BackupsText.exportSlow, systemImage: "hourglass", tone: .warning)
+            // One element, so the identifier is on the message and not on an empty frame.
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("backups.slow")
+            .onAppear { CloudProblemText.announce(BackupsText.exportSlow) }
+        NookButton(BackupsText.tryAgain, systemImage: "arrow.clockwise", fillsWidth: true) {
+            Task { await model.tryAgain() }
+        }
+        .accessibilityIdentifier("backups.tryAgain")
     }
 
     /// Copies the generated passphrase for 2 minutes, on this iPhone only (not Universal
@@ -258,4 +282,21 @@ struct BackupFlowSheet: View {
             .foregroundStyle(.nook.textSecondary)
             .fixedSize(horizontal: false, vertical: true)
     }
+}
+
+/// Tells the model whether Apple's save sheet is on screen. A child view controller's
+/// `presentedViewController` is whatever UIKit shows over the sheet it's in; the save sheet only
+/// counts once it's really there, which can take seconds on a busy iPhone (N11).
+private struct SaveSheetReader: UIViewControllerRepresentable {
+    let model: BackupsModel
+
+    func makeUIViewController(context: Context) -> UIViewController {
+        let controller = UIViewController()
+        controller.view.isUserInteractionEnabled = false
+        controller.view.backgroundColor = .clear
+        model.saveSheetIsUp = { [weak controller] in controller?.presentedViewController != nil }
+        return controller
+    }
+
+    func updateUIViewController(_ controller: UIViewController, context: Context) {}
 }
